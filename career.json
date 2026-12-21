@@ -1,0 +1,546 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json",
+  "basics": {
+    "name": "Tyler Bailey",
+    "label": "Principal DevOps Developer (CloudOps Engineering Lead)",
+    "email": "tyler@tylerbailey.com",
+    "url": "https://tylerbailey.com",
+    "image": "photo.jpg",
+    "summary": "Principal CloudOps lead with 17 years in software development and DevOps, 12 of them on AWS. Runs cloud platforms as code (Terraform, OpenTofu, CloudFormation), builds CI/CD pipelines, and leads migrations, security rollouts and reliability work. Has managed and hired a DevOps team, and brings LLMs into DevOps: generating infrastructure code, reviewing pipelines, and summarizing logs and alerts for faster incident response.",
+    "location": {
+      "city": "Toronto",
+      "region": "Ontario",
+      "countryCode": "CA"
+    },
+    "profiles": [
+      {
+        "network": "LinkedIn",
+        "username": "tylerbailey0316",
+        "url": "https://www.linkedin.com/in/tylerbailey0316"
+      },
+      {
+        "network": "GitHub",
+        "username": "draalin",
+        "url": "https://github.com/draalin"
+      }
+    ]
+  },
+  "work": [
+    {
+      "name": "Revvity",
+      "x-was": "formerly PerkinElmer",
+      "x-org": "revvity",
+      "x-kind": "job",
+      "position": "Principal DevOps Developer (CloudOps Engineering Lead)",
+      "startDate": "2022-08",
+      "x-years": "2022 – Present",
+      "summary": "Technical lead for CloudOps: infrastructure modernization, security and developer productivity across the organization.",
+      "highlights": [
+        "Led GCP-to-AWS infrastructure migrations with minimal downtime.",
+        "Moved the organization to AWS SSO, and rolled out CrowdStrike and Snyk across products to build security into the development lifecycle.",
+        "Designed and delivered GPT-powered workflows for automation, knowledge management and customer-facing features, and brought Claude, ChatGPT and Microsoft Copilot into daily engineering.",
+        "Mentor engineers on CloudOps practice, infrastructure as code, CI/CD and responsible use of AI tools."
+      ]
+    },
+    {
+      "name": "Revvity",
+      "x-was": "formerly PerkinElmer",
+      "x-org": "revvity",
+      "x-kind": "job",
+      "position": "DevOps Manager",
+      "startDate": "2021-04",
+      "endDate": "2022-10",
+      "x-years": "2021 – 2022",
+      "highlights": [
+        "Led the DevOps team across the Software Platforms department: hiring, coaching, mentoring and career development.",
+        "Pushed for faster releases with less technical debt and better software quality, and set expectations with engineering and operations teams, management and customers."
+      ]
+    },
+    {
+      "name": "Revvity",
+      "x-was": "formerly PerkinElmer",
+      "x-org": "revvity",
+      "x-kind": "job",
+      "position": "Senior DevOps Engineer",
+      "startDate": "2020-05",
+      "endDate": "2021-09",
+      "x-years": "2020 – 2021",
+      "highlights": [
+        "Built the infrastructure for SimplicityLab420, a cloud-based laboratory execution system, with Terraform, CloudFormation and GitHub Actions.",
+        "Rebuilt the PKeye Mobile Operations Monitor, which gives researchers round-the-clock access to their automated liquid-handling workstations, on a new cloud platform.",
+        "Built highly available ECS Fargate clusters for microservices, and provisioned Kubernetes clusters with Terraform, Rancher and RKE.",
+        "Rolled out Datadog across the cloud infrastructure, built an AWS IoT proof of concept for on-premises data collection, and patched zero-day vulnerabilities with the security team."
+      ]
+    },
+    {
+      "name": "Tyler Bailey DevOps Services",
+      "x-org": "practice",
+      "x-kind": "job",
+      "position": "Freelance DevOps Engineer",
+      "startDate": "2020-03",
+      "x-years": "2020 – Present",
+      "x-via": [
+        {
+          "name": "Toptal",
+          "position": "DevOps Engineer",
+          "startDate": "2020-04"
+        },
+        {
+          "name": "10x Management",
+          "position": "DevOps Engineer",
+          "startDate": "2022-03"
+        }
+      ],
+      "summary": "Part-time remote contracts alongside the full-time role: directly, and through Toptal (since 2020) and 10x Management (since 2022).",
+      "highlights": [
+        "For a US digital agency: moved a B2B distributor's Adobe Commerce (Magento 2) store to Amazon ECS as OpenTofu code, with deploys that clear the CloudFront cache and production autoscaling sized from load tests.",
+        "For the same agency: wrote the AWS infrastructure as code for a professional association's website and ran its production cutover (live September 2026), with database snapshots before every destructive change.",
+        "Also for the agency's clients: AWS as code for an aviation-fuel ordering site, an insurance claims system's migration, a training publisher's WordPress site and a customer portal; and a documented AWS teardown and offboarding for an IT-training company.",
+        "SRE for a US automotive warranty provider: monitoring and alerting across the production AWS estate, disaster-recovery readiness, Terraform standards and P1/P2 incident runbooks.",
+        "Backup on-call SRE for a Canadian EDI software company (since 2026): PagerDuty pages answered within 30 minutes, triage from its incident runbooks on AWS, and quarterly incident drills.",
+        "Run long-term AWS estates in Terraform for a shipping-logistics company (since 2021) and a non-profit (since 2020): NAT gateway consolidation, log-retention cost cuts, OpenTelemetry tracing and CloudWatch RUM, and Amazon Linux 2023 and PHP 8.3 upgrades.",
+        "Earlier contracts in defense and AI, entertainment AI, hospitality technology, crypto gaming, compliance training, digital marketing, forest-carbon monitoring, ocean IoT, cybersecurity, real estate, gift cards, e-learning and fitness coaching."
+      ]
+    },
+    {
+      "name": "Parallel Digital Studio",
+      "x-kind": "job",
+      "position": "DevOps Engineer",
+      "startDate": "2019-06",
+      "endDate": "2020-05",
+      "x-years": "2019 – 2020",
+      "highlights": [
+        "Moved an S&P 600 company's web infrastructure from Rackspace to AWS and cut its bill by over 75%, built GitOps-style with Terraform and GitLab CI/CD.",
+        "Wrote reusable Terraform modules, stood up ELK and Grafana monitoring, built serverless apps on Lambda, CloudFront and S3, and ran load and failure tests.",
+        "Built CI/CD pipelines with GitLab CI and AWS CodePipeline, and automated with Python, PowerShell and Bash."
+      ]
+    },
+    {
+      "name": "StormFree Cloud Corporation",
+      "x-kind": "job",
+      "position": "DevOps Engineer",
+      "startDate": "2019-03",
+      "endDate": "2019-05",
+      "x-years": "2019",
+      "highlights": [
+        "With a remote DevOps team, built highly available Kubernetes clusters on AWS for turnkey solutions, deployed microservices with custom Helm charts, and hardened base containers built with Docker, Ansible and Packer."
+      ]
+    },
+    {
+      "name": "Postmedia Network",
+      "x-kind": "job",
+      "position": "Operations",
+      "startDate": "2014-07",
+      "endDate": "2019-03",
+      "x-years": "2014 – 2019",
+      "summary": "Systems and DevOps work on the infrastructure behind Postmedia's websites.",
+      "highlights": [
+        "Helped move 100+ community websites across Canada from on-premises servers to AWS in one month, built with Ansible and deployed through Jenkins.",
+        "Helped build and test infrastructure for some of Canada's largest media sites, including nationalpost.com; automated deployments with Jenkins and monitored with Grafana, ELK, Nagios and New Relic.",
+        "Managed Windows, CentOS, RHEL and Ubuntu servers on AWS; automated MySQL upgrades and server migrations; ran site-speed projects; and built a Scrapy crawler that gave the newsroom SEO metrics."
+      ]
+    },
+    {
+      "name": "Tyler Bailey SEO",
+      "x-kind": "side",
+      "position": "Search engine optimization specialist",
+      "startDate": "2014-01",
+      "endDate": "2020-04",
+      "x-years": "2014 – 2020",
+      "summary": "Local-search SEO and lead-generation funnels for small and medium-sized businesses, and white-label work for other digital agencies."
+    },
+    {
+      "name": "PlayOn Media",
+      "x-kind": "side",
+      "position": "Cloud Architect",
+      "startDate": "2013-09",
+      "x-years": "2013 – Present",
+      "summary": "A small Hamilton IT consultancy I still run: cloud architecture and moves to the cloud for clients, with infrastructure as code deployed through GitHub Actions."
+    },
+    {
+      "name": "Evertz",
+      "x-kind": "early",
+      "position": "Design Verification Engineer",
+      "startDate": "2012-03",
+      "endDate": "2012-05",
+      "x-years": "2012",
+      "summary": "System-level testing and firmware and software validation, planned with development teams through the design cycle."
+    },
+    {
+      "name": "Juch-Tech Teleport",
+      "x-kind": "early",
+      "position": "Network Analyst (co-op)",
+      "startDate": "2011-05",
+      "endDate": "2011-09",
+      "x-years": "2011",
+      "summary": "Monitored a 24/7 network operations centre, set up and troubleshot satellite broadcast systems, and ran video compression over IP."
+    },
+    {
+      "name": "Telecom Computer",
+      "x-kind": "early",
+      "position": "Technical Support (co-op)",
+      "startDate": "2011-04",
+      "endDate": "2011-05",
+      "x-years": "2011",
+      "summary": "Computer hardware repair."
+    },
+    {
+      "name": "City of Hamilton",
+      "x-kind": "early",
+      "position": "Application Technologist Assistant (co-op)",
+      "startDate": "2009-08",
+      "endDate": "2010-01",
+      "x-years": "2009 – 2010",
+      "summary": "GIS placement of Public Works jobs."
+    }
+  ],
+  "education": [
+    {
+      "institution": "McMaster University",
+      "studyType": "Bachelor of Technology",
+      "area": "Computing and Information Technology",
+      "startDate": "2012",
+      "endDate": "2014"
+    },
+    {
+      "institution": "Mohawk College",
+      "studyType": "Ontario College Advanced Diploma",
+      "area": "Network Engineering and Security Analyst",
+      "startDate": "2008",
+      "endDate": "2011"
+    }
+  ],
+  "skills": [
+    {
+      "name": "AI",
+      "keywords": [
+        "Claude Code and Claude on Amazon Bedrock",
+        "Gemini in Antigravity and Google Cloud's Agent Platform",
+        "OpenAI Codex, ChatGPT and Microsoft Foundry",
+        "GitHub Copilot, Cursor, Kiro",
+        "MCP servers, built and integrated",
+        "LLMs for IaC, pipeline review and incident summaries",
+        "RAG and agents"
+      ]
+    },
+    {
+      "name": "Security",
+      "keywords": [
+        "AWS SSO",
+        "AWS WAF",
+        "CrowdStrike",
+        "Snyk",
+        "guardrails for AI agents"
+      ]
+    },
+    {
+      "name": "Infrastructure as code",
+      "keywords": [
+        "Terraform",
+        "OpenTofu",
+        "CloudFormation",
+        "Ansible",
+        "Packer"
+      ]
+    },
+    {
+      "name": "Cloud",
+      "keywords": [
+        "AWS (ECS and Fargate, EC2, Lambda, RDS, S3, CloudFront, CloudWatch)",
+        "Google Cloud"
+      ]
+    },
+    {
+      "name": "CI/CD",
+      "keywords": [
+        "GitHub Actions",
+        "GitLab CI",
+        "Jenkins",
+        "Bitbucket Pipelines",
+        "AWS CodePipeline"
+      ]
+    },
+    {
+      "name": "Containers",
+      "keywords": [
+        "Docker",
+        "Amazon ECS",
+        "Kubernetes (Rancher, RKE)",
+        "Helm"
+      ]
+    },
+    {
+      "name": "Observability",
+      "keywords": [
+        "Datadog",
+        "Grafana",
+        "ELK",
+        "OpenTelemetry",
+        "New Relic"
+      ]
+    },
+    {
+      "name": "Languages",
+      "keywords": [
+        "Python",
+        "Bash",
+        "PowerShell",
+        "JavaScript"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Rackspace to AWS for an S&P 600 company",
+      "entity": "Parallel Digital Studio",
+      "x-from": "Rackspace",
+      "startDate": "2019-06",
+      "endDate": "2020-05",
+      "x-years": "2019 – 2020",
+      "x-figure": "75%+",
+      "x-figure-label": "lower hosting bill",
+      "description": "The company's web platform ran at Rackspace.",
+      "highlights": [
+        "Rebuilt the web infrastructure on AWS as Terraform code, GitOps-style.",
+        "Built, tested and deployed the container-based applications through GitLab CI/CD pipelines."
+      ],
+      "keywords": [
+        "AWS",
+        "Terraform",
+        "Docker",
+        "GitLab CI"
+      ]
+    },
+    {
+      "name": "Community news sites to AWS",
+      "entity": "Postmedia Network",
+      "x-from": "Company servers",
+      "startDate": "2014-07",
+      "endDate": "2019-03",
+      "x-years": "2014 – 2019",
+      "x-figure": "100+",
+      "x-figure-label": "sites moved in one month",
+      "description": "More than 100 small and medium-sized community news sites across Canada ran on the company's own servers.",
+      "highlights": [
+        "Helped build and configure the AWS infrastructure with Ansible, deployed through Jenkins.",
+        "Worked with developers, QA, product and project managers through the move."
+      ],
+      "keywords": [
+        "AWS",
+        "Ansible",
+        "Jenkins"
+      ]
+    },
+    {
+      "name": "Off Google Cloud, with security built in",
+      "entity": "Revvity",
+      "x-from": "Google Cloud",
+      "startDate": "2022-08",
+      "x-years": "2022 – Present",
+      "x-figure": "GCP → AWS",
+      "x-figure-label": "with minimal downtime",
+      "description": "Some of Revvity's infrastructure ran on Google Cloud.",
+      "highlights": [
+        "Led the GCP-to-AWS infrastructure migrations, with minimal downtime and better scalability.",
+        "Moved the organization to AWS SSO, which simplified user management and strengthened security.",
+        "Rolled out CrowdStrike and Snyk across products, building security into the development lifecycle."
+      ],
+      "x-result": "One sign-in across the organization, and security tooling across products.",
+      "keywords": [
+        "AWS",
+        "Google Cloud",
+        "AWS SSO",
+        "CrowdStrike",
+        "Snyk"
+      ]
+    }
+  ],
+  "meta": {
+    "version": "draft 1",
+    "lastModified": "2026-12-09"
+  },
+  "x-site": {
+    "intro": "I run cloud platforms as code and put AI agents to work on them safely: Claude, Gemini and OpenAI, on AWS, Google Cloud and Azure, with security built in. 17 years in software and DevOps, 12 of them on AWS. Full-time at Revvity and based in Toronto.",
+    "description": "Tyler Bailey, Principal DevOps Developer in Toronto: cloud platforms as code, and AI agents on AWS, Google Cloud and Azure with security built in.",
+    "migrations": [
+      {
+        "from": "Rackspace hosting",
+        "where": "Parallel Digital Studio · 2019–2020",
+        "result": "Bill cut by over 75%"
+      },
+      {
+        "from": "100+ news sites on company servers",
+        "where": "Postmedia · 2014–2019",
+        "result": "Moved in one month"
+      },
+      {
+        "from": "Google Cloud",
+        "where": "Revvity · 2022–Present",
+        "result": "Minimal downtime"
+      }
+    ],
+    "services": [
+      {
+        "name": "Moves to AWS",
+        "text": "From another cloud, a hosting company or your own servers, with a planned cutover."
+      },
+      {
+        "name": "Infrastructure as code",
+        "text": "Terraform, OpenTofu or CloudFormation for new and existing AWS estates, in your repository, with modules your team can reuse."
+      },
+      {
+        "name": "CI/CD pipelines",
+        "text": "GitHub Actions, GitLab CI, Bitbucket Pipelines or Jenkins, from build and test to deploy."
+      },
+      {
+        "name": "Containers",
+        "text": "Amazon ECS and Fargate or Kubernetes, with autoscaling sized from load tests."
+      },
+      {
+        "name": "Monitoring and on-call",
+        "text": "Alerting, dashboards, disaster-recovery readiness and P1/P2 incident runbooks."
+      },
+      {
+        "name": "Security and cost",
+        "text": "Single sign-on, CrowdStrike, Snyk and WAFs; and cost cuts like NAT gateway consolidation and shorter log retention."
+      },
+      {
+        "name": "AI in DevOps",
+        "text": "LLMs that draft infrastructure code, review pipelines and summarize logs and alerts for faster incident response."
+      }
+    ],
+    "how": [
+      "Remote and part-time, alongside my full-time role.",
+      "Everything as code, in your repository.",
+      "A database snapshot before every destructive change.",
+      "Clear written updates for everyone involved.",
+      "Directly, or through Toptal and 10x Management."
+    ],
+    "start": "Email me what you run today and what you'd like changed.",
+    "status": {
+      "headline": "All systems operational",
+      "text": "Want to work together? I'd like to hear from you."
+    }
+  },
+  "x-clients": [
+    {
+      "via": "Directly",
+      "items": [
+        "EDI software for supply chains (since 2026)",
+        "Shipping logistics (since 2021)",
+        "Real estate",
+        "Gift cards",
+        "E-learning and content delivery",
+        "Fitness coaching"
+      ]
+    },
+    {
+      "via": "Through Toptal",
+      "items": [
+        "A US digital agency and its clients",
+        "A US automotive warranty provider",
+        "A non-profit (since 2020)",
+        "Defense and AI",
+        "Entertainment and AI",
+        "Hospitality technology",
+        "Crypto gaming",
+        "Legal-compliance training",
+        "Workplace-compliance training",
+        "Performance digital marketing",
+        "Climate tech: forest-carbon monitoring"
+      ]
+    },
+    {
+      "via": "Through 10x Management",
+      "items": [
+        "Ocean IoT and satellites",
+        "Cybersecurity: dark-web intelligence"
+      ]
+    }
+  ],
+  "x-ai": {
+    "sub": "Where my agents run, and how I keep them safe.",
+    "platforms": [
+      {
+        "name": "Claude",
+        "by": "Anthropic",
+        "text": "Claude Code every day, and Claude on Amazon Bedrock.",
+        "where": "AWS"
+      },
+      {
+        "name": "Gemini",
+        "by": "Google",
+        "text": "Antigravity, and Google Cloud's Agent Platform (formerly Vertex AI).",
+        "where": "Google Cloud"
+      },
+      {
+        "name": "OpenAI",
+        "by": "OpenAI",
+        "text": "Codex and ChatGPT, and OpenAI models in Microsoft Foundry.",
+        "where": "Azure"
+      },
+      {
+        "name": "Coding agents",
+        "by": "In the editor",
+        "text": "GitHub Copilot, Cursor and Kiro.",
+        "where": "IDE"
+      },
+      {
+        "name": "MCP",
+        "by": "Model Context Protocol",
+        "text": "AWS, GitHub, Cloudflare and Google Workspace servers, plus my own.",
+        "where": "Any cloud"
+      },
+      {
+        "name": "Built by me",
+        "by": "Agents and tools",
+        "text": "MCP servers, agents that run on a schedule with their output checked, and skills that turn audits into repeatable checks.",
+        "where": "Python"
+      }
+    ],
+    "caption": "Claude Code, Antigravity, Codex and Copilot work through MCP servers, some of them mine, to reach the clouds and tools I run. Reads go through; anything destructive waits for my go-ahead.",
+    "practices": [
+      {
+        "text": "Each client gets its own sign-in, settings and tools, so nothing crosses between them.",
+        "tags": [
+          "LLM02",
+          "MCP10"
+        ]
+      },
+      {
+        "text": "Web pages, emails, tickets and tool output are data, never instructions.",
+        "tags": [
+          "LLM01",
+          "MCP06"
+        ]
+      },
+      {
+        "text": "Anything destructive or outward-facing, such as deletes, pushes to main and messages, waits for my go-ahead.",
+        "tags": [
+          "LLM06"
+        ]
+      },
+      {
+        "text": "Secrets stay out of prompts and repos. A commit hook refuses anything that looks like a key, and this site's build fails if a client's name appears.",
+        "tags": [
+          "LLM02",
+          "MCP01"
+        ]
+      },
+      {
+        "text": "Unattended runs are boxed in: no new privileges, private files, a time limit, and output checked against a schema before anything acts on it.",
+        "tags": [
+          "LLM05",
+          "LLM10"
+        ]
+      },
+      {
+        "text": "This site's GitHub Actions are pinned to exact commits, so a moved tag can't change what runs.",
+        "tags": [
+          "LLM03",
+          "MCP04"
+        ]
+      }
+    ]
+  }
+}

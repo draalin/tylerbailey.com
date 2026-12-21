@@ -1,0 +1,49 @@
+# tylerbailey.com
+
+Tyler Bailey's website, laid out as a service status page with his career as the services. One Python
+script builds it from `career.json` using only the standard library. GitHub Actions publishes it to
+GitHub Pages, and Cloudflare sits in front.
+
+## Pages
+
+| Address | What it is | Made by |
+|---|---|---|
+| `/` | The status page: uptime board from 2008, completed migrations, services, changelog, clients by industry, stack | `pages.home` |
+| `/resume/` | The CV. Printed, it becomes `/downloads/Tyler_Bailey_Resume.pdf` (3 pages, letter) | `pages.resume` |
+| `/privacy/`, `/terms/` | The policies of the "Tyler Bailey" Google sign-in app. Its Google settings link to these two addresses, so keep both addresses and keep the wording as it is | `content/*.html` |
+| `/404.html` | Page not found | `pages.not_found` |
+
+## Build
+
+```sh
+python3 build.py            # build into dist/
+python3 build.py --pdf      # also print the resume PDF (needs Chrome or Chromium; set CHROME_BIN to pick one)
+python3 build.py --check    # links and #anchors, required files, the policy wording, valid JSON-LD, no em dashes
+python3 build.py --serve    # serve dist/ on http://127.0.0.1:8000 (PORT to change it), 404s like GitHub Pages
+```
+
+## Where things live
+
+- **Words:** `career.json`, in [JSON Resume](https://jsonresume.org/schema) format plus a few `x-` fields:
+  - `x-site`: the home page's wording, including the status card's headline and line.
+  - `x-clients`: clients, grouped by how the work came in.
+  - Clients are described by industry and never named.
+- **Layout:**
+  - `pages.py` builds each page.
+  - `css/site.css` styles every page but the resume.
+  - `css/resume.css` styles the resume and its print layout.
+- **Images:** `assets/`.
+  - The icons and the link-preview card (`og.png`) are drawn by `tools/make_images.py`.
+  - Run it by hand after changing the name, title or status line, then commit the results.
+
+## Publishing
+
+`.github/workflows/pages.yml` runs on every push to `main`. It builds the pages, prints the PDF with the
+runner's Chrome, runs the checks and deploys to GitHub Pages.
+
+Repository settings, set once:
+- Settings > Pages > Source: **GitHub Actions**.
+- Custom domain: `tylerbailey.com`.
+- Enforce HTTPS.
+
+DNS stays at Cloudflare.
