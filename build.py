@@ -9,6 +9,9 @@
     python3 build.py --serve    build, then serve dist/ like GitHub Pages on http://127.0.0.1:8000
                                 (PORT to change it; unknown paths get 404.html)
 
+The switch: site-switch.txt says on (the site) or off (a splash page with just the name at every address but
+/privacy/ and /terms/, and no resume PDF). SITE_SWITCH=off in the environment previews it locally.
+
 Pages: / (the status page), /resume/ (the printed CV, which is also the PDF), /privacy/ and
 /terms/ (the "Tyler Bailey" Google app's policies, wording unchanged), /404.html.
 Words live in career.json; layout in pages.py and css/. Clients are described, never named.
@@ -32,6 +35,16 @@ DIST = HERE / "dist"
 SITE = "https://tylerbailey.com"
 PDF_PATH = "downloads/Tyler_Bailey_Resume.pdf"
 PRIVATE_NAMES = HERE.parent / "career" / "PRIVATE-client-names.md"  # local only, never in the repo
+SWITCH = HERE / "site-switch.txt"  # on = the site; off = the splash page everywhere but /privacy/ and /terms/
+
+
+def switch():
+    """on or off: SITE_SWITCH from the environment (a local preview), else site-switch.txt, else on."""
+    raw = os.environ.get("SITE_SWITCH") or (SWITCH.read_text(encoding="utf-8") if SWITCH.exists() else "on")
+    word = raw.strip().lower()
+    if word not in ("on", "off"):
+        sys.exit(f"site-switch.txt must say on or off, not {raw.strip()!r}")
+    return word
 
 
 def e(s):
@@ -110,16 +123,26 @@ def document(h, p):
     meta = '<meta name="robots" content="noindex">' if p.get("noindex") else f'<link rel="canonical" href="{url}">'
     css = "".join(f'<link rel="stylesheet" href="/css/{n}.css?v={version(n)}">\n' for n in p["css"])
     ld = person(h) if p.get("person") else ""
+    theme = p.get("theme")  # "dark" pins the dark colours, whatever the visitor's setting
+    root = f' data-theme="{theme}"' if theme else ""
+    tc = ('<meta name="theme-color" content="#0d1117">' if theme == "dark" else
+          '<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">\n'
+          '<meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">')
+    img = ('<meta name="twitter:card" content="summary">' if p.get("noimage") else
+           f'<meta property="og:image" content="{SITE}/assets/og.png">\n'
+           '<meta property="og:image:width" content="1200">\n'
+           '<meta property="og:image:height" content="630">\n'
+           f'<meta property="og:image:alt" content="{e(h.B["name"])}, {e(h.B["label"])}.">\n'
+           '<meta name="twitter:card" content="summary_large_image">')
     return f"""<!DOCTYPE html>
-<html lang="en-CA">
+<html lang="en-CA"{root}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(p["title"])}</title>
 <meta name="description" content="{e(p["description"])}">
 {meta}
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
+{tc}
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -128,11 +151,7 @@ def document(h, p):
 <meta property="og:title" content="{e(p["og_title"])}">
 <meta property="og:description" content="{e(p["description"])}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{SITE}/assets/og.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="{e(h.B["name"])}, {e(h.B["label"])}.">
-<meta name="twitter:card" content="summary_large_image">
+{img}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{p["fonts"]}">
@@ -157,23 +176,31 @@ def build():
         shutil.rmtree(DIST)
     (DIST / "css").mkdir(parents=True)
     meta = json.loads((HERE / "content" / "meta.json").read_text(encoding="utf-8"))
-    built = [pages.home(h, e), pages.resume(h, e), pages.not_found(h, e)]
+    off = switch() == "off"
+    if off:  # switched off: the splash page at every address but the two policies
+        built = [pages.splash(h, e, path) for path in ("/", "/resume/", "/404.html")]
+    else:
+        built = [pages.home(h, e), pages.resume(h, e), pages.not_found(h, e)]
     for name in ("privacy", "terms"):
         built.append(pages.legal(h, e, name, (HERE / "content" / f"{name}.html").read_text(encoding="utf-8"), meta[name]))
     for p in built:
+        p["noimage"] = p.get("noimage") or off  # the card shows the career: not while the site is off
         f = out_file(p["path"])
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(document(h, p), encoding="utf-8")
     for c in (HERE / "css").glob("*.css"):
         shutil.copy(c, DIST / "css" / c.name)
     shutil.copytree(HERE / "assets", DIST / "assets")
+    if off:
+        (DIST / "assets" / "og.png").unlink()
     listed = [p["path"] for p in built if not p.get("noindex")]
     day = h.C.get("meta", {}).get("lastModified", datetime.date.today().isoformat())[:10]
     urls = "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{day}</lastmod></url>\n" for u in listed)
     (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
                                       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n", encoding="utf-8")
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
-    print(f"built {len(built)} pages into {DIST}: " + ", ".join(p["path"] for p in built))
+    print(f"built {len(built)} pages into {DIST}" + (" (switched off: the splash page)" if off else "")
+          + ": " + ", ".join(p["path"] for p in built))
 
 
 class Pages(http.server.SimpleHTTPRequestHandler):
@@ -212,6 +239,9 @@ def chrome():
 
 
 def pdf():
+    if switch() == "off":
+        print("the site is switched off: no resume PDF")
+        return
     srv, t = serve(0)
     t.start()
     out = DIST / PDF_PATH
@@ -234,6 +264,8 @@ def check():
     problems = []
     need = ["index.html", "resume/index.html", "privacy/index.html", "terms/index.html", "404.html",
             "robots.txt", "sitemap.xml", "assets/photo.jpg", "assets/og.png", "assets/favicon.svg"]
+    if switch() == "off":
+        need.remove("assets/og.png")
     problems += [f"missing {n}" for n in need if not (DIST / n).exists()]
     docs = {f: f.read_text(encoding="utf-8") for f in DIST.rglob("*.html")}
     pdf_text = ""
@@ -276,6 +308,20 @@ def check():
         hits = sorted(n for n in names if any(n.lower() in t for t in texts))
         problems += [f"client name on the site: {n}" for n in hits]
         print(f"client names checked: {len(names)} (pages, PDF {'included' if pdf_text else 'not built'}), found: {len(hits)}")
+    off = switch() == "off"
+    for n in ("index.html", "resume/index.html", "404.html"):
+        doc = docs.get(DIST / n, "")
+        if off:
+            for need, what in (('<main class="splash">', "the splash page"), ('href="/privacy/"', "a link to /privacy/"),
+                               ('href="/terms/"', "a link to /terms/"), ('content="noindex"', "noindex")):
+                if need not in doc:
+                    problems.append(f"{n}: the site is switched off, but this page lacks {what}")
+        elif '<main class="splash">' in doc:
+            problems.append(f"{n}: the site is switched on, but this page shows the splash page")
+    if off and (DIST / PDF_PATH).exists():
+        problems.append("the site is switched off, but the resume PDF is published")
+    if off and ((DIST / "assets" / "og.png").exists() or any("og.png" in d for d in docs.values())):
+        problems.append("the site is switched off, but the link-preview card (it shows the career) is published")
     for p in problems:
         print("PROBLEM:", p)
     print(f"checked {len(docs)} pages: " + ("all good" if not problems else f"{len(problems)} problems"))

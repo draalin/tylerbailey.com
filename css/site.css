@@ -175,3 +175,15 @@ h1{font-size:clamp(36px,4.6vw,52px);font-weight:700;align-self:end}
 @media(max-width:640px){.plat .where{align-self:start}}
 @media(max-width:700px){.flowfig{padding:14px 10px 12px}.flowfig svg.lg{display:none}.flowfig svg.sm{display:block}}
 @media(prefers-reduced-motion:reduce){.flowfig .beam{animation:none;stroke-dasharray:none;opacity:.4;filter:none}}
+/* The switch: the splash page, while site-switch.txt says off. Just the name, over a field of uptime ticks. */
+.splash-page{min-height:100svh;display:flex;flex-direction:column}
+.splash-page .field{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 62% 44% at 50% 47%,transparent 34%,#000 82%);mask-image:radial-gradient(ellipse 62% 44% at 50% 47%,transparent 34%,#000 82%)}
+.splash{position:relative;z-index:1;flex:1;display:grid;place-items:center;text-align:center;padding:48px max(5vw,16px)}
+.splash .ok{display:inline-flex;color:var(--mute);font:500 14px/1 "Geist Mono",ui-monospace,monospace;letter-spacing:.04em}
+.splash h1{margin:20px 0 0;font-size:clamp(52px,11vw,148px);font-weight:600;letter-spacing:-.055em;line-height:.95}
+.splash .reach{margin:28px 0 0;font:15px/1.4 "Geist Mono",ui-monospace,monospace}
+.splash .reach a{color:var(--mute);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:2px}
+.splash .reach a:hover{color:var(--ink);border-color:var(--ink)}
+.splash-page .foot{position:relative;z-index:1;border-top:0;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(6px)}
+@media(prefers-reduced-motion:no-preference){.splash .dot{animation:uppulse 2.4s ease-in-out infinite}}
+@keyframes uppulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--ok) 6%,transparent)}}

@@ -44,6 +44,26 @@ runner's Chrome, runs the checks and deploys to GitHub Pages.
 Repository settings, set once:
 - Settings > Pages > Source: **GitHub Actions**.
 - Custom domain: `tylerbailey.com`.
-- Enforce HTTPS.
+- Enforce HTTPS stays off: Cloudflare's proxy sits in front, so GitHub can't issue a certificate.
+  Cloudflare serves HTTPS (SSL mode Full).
 
 DNS stays at Cloudflare.
+
+## Turning the site on and off
+
+`site-switch.txt` holds one word:
+
+- `on`: the site as described above.
+- `off`: a dark splash page with just the name and the email, at `/`, `/resume/` and every unknown
+  address.
+  - `/privacy/` and `/terms/` stay up, because the Google sign-in app needs them.
+  - The resume PDF and the link-preview card come down; the card shows the career.
+  - Search engines are asked not to index the splash.
+
+To flip it, change the word and commit to `main`. On github.com that's the pencil on the file. The
+workflow publishes the change in about two minutes.
+
+Any other word stops the build. `--check` fails if the splash shows while the site is on, or if any
+of the site shows while it's off.
+
+Preview the splash locally with `SITE_SWITCH=off python3 build.py --serve`.
