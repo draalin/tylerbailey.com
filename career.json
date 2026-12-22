@@ -93,7 +93,7 @@
       ],
       "summary": "Part-time remote contracts alongside the full-time role: directly, and through Toptal (since 2020) and 10x Management (since 2022).",
       "highlights": [
-        "For a US digital agency: moved a B2B distributor's Adobe Commerce (Magento 2) store to Amazon ECS as OpenTofu code, with deploys that clear the CloudFront cache and production autoscaling sized from load tests.",
+        "For a US digital agency: built the AWS setup for a B2B distributor's Adobe Commerce (Magento 2) store as OpenTofu code, with Amazon ECS environments, deploys that clear the CloudFront cache and production autoscaling sized from load tests.",
         "For the same agency: wrote the AWS infrastructure as code for a professional association's website and ran its production cutover (live September 2026), with database snapshots before every destructive change.",
         "Also for the agency's clients: AWS as code for an aviation-fuel ordering site, an insurance claims system's migration, a training publisher's WordPress site and a customer portal; and a documented AWS teardown and offboarding for an IT-training company.",
         "SRE for a US automotive warranty provider: monitoring and alerting across the production AWS estate, disaster-recovery readiness, Terraform standards and P1/P2 incident runbooks.",
