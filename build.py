@@ -26,6 +26,7 @@ import os
 import pathlib
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import threading
@@ -35,6 +36,7 @@ DIST = HERE / "dist"
 SITE = "https://tylerbailey.com"
 PDF_PATH = "downloads/Tyler_Bailey_Resume.pdf"
 PRIVATE_NAMES = HERE.parent / "career" / "PRIVATE-client-names.md"  # local only, never in the repo
+HEADERS = HERE / "infra" / "headers.json"  # the response headers Cloudflare adds; --serve sends them too
 SWITCH = HERE / "site-switch.txt"  # on = the site; off = the splash page everywhere but /privacy/ and /terms/
 
 
@@ -64,6 +66,7 @@ class H:
         self.C = json.loads((HERE / "career.json").read_text(encoding="utf-8"))
         self.B, self.S = self.C["basics"], self.C["x-site"]
         self.LI, self.GH = self.prof("LinkedIn"), self.prof("GitHub")
+        self.REPO = f"{self.GH}/tylerbailey.com"
         today = datetime.date.today()
         self.now, self.year = (today.year, today.month), today.year
 
@@ -122,6 +125,7 @@ def document(h, p):
     url = SITE + p["path"]
     meta = '<meta name="robots" content="noindex">' if p.get("noindex") else f'<link rel="canonical" href="{url}">'
     css = "".join(f'<link rel="stylesheet" href="/css/{n}.css?v={version(n)}">\n' for n in p["css"])
+    fonts = "".join(f'<link rel="preload" href="/assets/fonts/{n}.woff2" as="font" type="font/woff2" crossorigin>\n' for n in p["fonts"])
     ld = person(h) if p.get("person") else ""
     theme = p.get("theme")  # "dark" pins the dark colours, whatever the visitor's setting
     root = f' data-theme="{theme}"' if theme else ""
@@ -152,15 +156,30 @@ def document(h, p):
 <meta property="og:description" content="{e(p["description"])}">
 <meta property="og:url" content="{url}">
 {img}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="{p["fonts"]}">
-{css}{ld}</head>
+{fonts}{css}{ld}</head>
 <body class="{p["cls"]}">
 {p["body"]}
 </body>
 </html>
 """
+
+
+def ico(png):
+    """A one-image .ico around a 32 x 32 PNG, for what still asks for /favicon.ico."""
+    return struct.pack("<HHH", 0, 1, 1) + struct.pack("<BBBBHHII", 32, 32, 0, 0, 1, 32, len(png), 22) + png
+
+
+def security_txt(h):
+    """/.well-known/security.txt (RFC 9116): who to tell about a security problem. It expires a year after the build."""
+    until = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=364)
+    return (f"Contact: {h.mailto}\nExpires: {until:%Y-%m-%dT%H:%M:%SZ}\nPreferred-Languages: en\n"
+            f"Canonical: {SITE}/.well-known/security.txt\n")
+
+
+def headers_for(path):
+    """The headers Cloudflare adds to one address: some everywhere, the content policy on everything but /downloads/."""
+    rules = json.loads(HEADERS.read_text(encoding="utf-8"))
+    return {**rules["everywhere"], **({} if path.startswith("/downloads/") else rules["pages"])}
 
 
 def out_file(path):
@@ -191,8 +210,12 @@ def build():
     for c in (HERE / "css").glob("*.css"):
         shutil.copy(c, DIST / "css" / c.name)
     shutil.copytree(HERE / "assets", DIST / "assets")
+    (DIST / "favicon.ico").write_bytes(ico((HERE / "assets" / "favicon-32.png").read_bytes()))
+    (DIST / ".well-known").mkdir()
+    (DIST / ".well-known" / "security.txt").write_text(security_txt(h), encoding="utf-8")
     if off:
         (DIST / "assets" / "og.png").unlink()
+        shutil.copytree(HERE / "js", DIST / "js")
     listed = [p["path"] for p in built if not p.get("noindex")]
     day = h.C.get("meta", {}).get("lastModified", datetime.date.today().isoformat())[:10]
     urls = "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{day}</lastmod></url>\n" for u in listed)
@@ -221,6 +244,11 @@ class Pages(http.server.SimpleHTTPRequestHandler):
             return None
         return super().send_head()
 
+    def end_headers(self):
+        for k, v in headers_for(self.path).items():
+            self.send_header(k, v)
+        super().end_headers()
+
     def log_message(self, *a):
         pass
 
@@ -236,6 +264,10 @@ def chrome():
         if c and os.access(c, os.X_OK):
             return c
     sys.exit("No Chrome or Chromium found: set CHROME_BIN to one.")
+
+
+def pdf_pages(data):
+    return len(re.findall(rb"/Type\s*/Page[^s]", data))
 
 
 def pdf():
@@ -254,7 +286,7 @@ def pdf():
     finally:
         srv.shutdown()
     data = out.read_bytes() if out.exists() else b""
-    pages_n = len(re.findall(rb"/Type\s*/Page[^s]", data))
+    pages_n = pdf_pages(data)
     if len(data) < 20000 or pages_n == 0:
         sys.exit(f"The PDF didn't print properly ({len(data)} bytes).")
     print(f"printed /resume/ to {out.relative_to(HERE)}: {pages_n} pages, {len(data) // 1024} KB")
@@ -263,7 +295,8 @@ def pdf():
 def check():
     problems = []
     need = ["index.html", "resume/index.html", "privacy/index.html", "terms/index.html", "404.html",
-            "robots.txt", "sitemap.xml", "assets/photo.jpg", "assets/og.png", "assets/favicon.svg"]
+            "robots.txt", "sitemap.xml", "favicon.ico", ".well-known/security.txt",
+            "assets/photo.jpg", "assets/og.png", "assets/favicon.svg"]
     if switch() == "off":
         need.remove("assets/og.png")
     problems += [f"missing {n}" for n in need if not (DIST / n).exists()]
@@ -282,6 +315,11 @@ def check():
                 path = ref.split("#")[0].split("?")[0]
                 if not out_file(path).exists():
                     problems.append(f"{rel}: broken link {ref}")
+        for tag in re.findall(r"<(?:link|script|img|iframe|source)\b[^>]*>", doc):  # the content policy would block these
+            if 'rel="canonical"' not in tag and re.search(r'\b(?:src|href)="(?:https?:)?//', tag):
+                problems.append(f"{rel}: loads something from another site: {tag[:90]}")
+        if re.search(r'<script(?![^>]*(?:\bsrc=|application/ld\+json))[^>]*>|\son[a-z]+="|<style\b', doc):
+            problems.append(f"{rel}: an inline script or style block, which the content policy blocks")
         if "—" in html.unescape(doc):
             problems.append(f"{rel}: em dash on the page")
         for ld in re.findall(r'<script type="application/ld\+json">(.*?)</script>', doc, flags=re.S):
@@ -289,6 +327,8 @@ def check():
                 json.loads(ld)
             except ValueError as err:
                 problems.append(f"{rel}: the JSON-LD doesn't parse ({err})")
+    if (DIST / PDF_PATH).exists() and pdf_pages((DIST / PDF_PATH).read_bytes()) > 3:
+        problems.append(f"{PDF_PATH}: more than 3 pages, so the print layout needs a trim")
     if "—" in pdf_text:
         problems.append(f"{PDF_PATH}: em dash in the PDF")
     priv = docs.get(DIST / "privacy" / "index.html", "")
@@ -330,11 +370,12 @@ def check():
 
 if __name__ == "__main__":
     args = sys.argv[1:]
+    if args != ["--check"]:       # on its own, --check tests what's in dist/ already
+        build()
+        if "--pdf" in args:
+            pdf()
     if "--check" in args:
         sys.exit(0 if check() else 1)
-    build()
-    if "--pdf" in args:
-        pdf()
     if "--serve" in args:
         port = int(os.environ.get("PORT", "8000"))
         srv, _ = serve(port)

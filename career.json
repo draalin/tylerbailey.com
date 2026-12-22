@@ -98,6 +98,7 @@
         "Also for the agency's clients: AWS as code for an aviation-fuel ordering site, an insurance claims system's migration, a training publisher's WordPress site and a customer portal; and a documented AWS teardown and offboarding for an IT-training company.",
         "SRE for a US automotive warranty provider: monitoring and alerting across the production AWS estate, disaster-recovery readiness, Terraform standards and P1/P2 incident runbooks.",
         "Backup on-call SRE for a Canadian EDI software company (since 2026): PagerDuty pages answered within 30 minutes, triage from its incident runbooks on AWS, and quarterly incident drills.",
+        "Hardened a client's AWS account in a month: Security Hub findings cut from 210 to 57, none critical or high, and 1,175 high-severity server findings cleared.",
         "Run long-term AWS estates in Terraform for a shipping-logistics company (since 2021) and a non-profit (since 2020): NAT gateway consolidation, log-retention cost cuts, OpenTelemetry tracing and CloudWatch RUM, and Amazon Linux 2023 and PHP 8.3 upgrades.",
         "Earlier contracts in defense and AI, entertainment AI, hospitality technology, crypto gaming, compliance training, digital marketing, forest-carbon monitoring, ocean IoT, cybersecurity, real estate, gift cards, e-learning and fitness coaching."
       ]
@@ -226,8 +227,13 @@
     {
       "name": "Security",
       "keywords": [
-        "AWS SSO",
+        "AWS SSO and IAM",
+        "GitHub OIDC",
         "AWS WAF",
+        "Cloudflare",
+        "GuardDuty",
+        "Security Hub",
+        "Inspector",
         "CrowdStrike",
         "Snyk",
         "guardrails for AI agents"
@@ -357,7 +363,7 @@
   ],
   "meta": {
     "version": "draft 1",
-    "lastModified": "2026-12-09"
+    "lastModified": "2026-12-22"
   },
   "x-site": {
     "intro": "I run cloud platforms as code and put AI agents to work on them safely: Claude, Gemini and OpenAI, on AWS, Google Cloud and Azure, with security built in. 17 years in software and DevOps, 12 of them on AWS. Full-time at Revvity and based in Toronto.",
@@ -401,8 +407,12 @@
         "text": "Alerting, dashboards, disaster-recovery readiness and P1/P2 incident runbooks."
       },
       {
-        "name": "Security and cost",
-        "text": "Single sign-on, CrowdStrike, Snyk and WAFs; and cost cuts like NAT gateway consolidation and shorter log retention."
+        "name": "Security reviews and fixes",
+        "text": "Who can get in, what the internet can reach, and whether problems get noticed. Then the fixes as code, worst first."
+      },
+      {
+        "name": "Cost cuts",
+        "text": "NAT gateway consolidation, shorter log retention, and servers sized from real load."
       },
       {
         "name": "AI in DevOps",
@@ -542,5 +552,72 @@
         ]
       }
     ]
+  },
+  "x-security": {
+    "sub": "Part of every platform I run, from sign-ins to backups. I trained as a network engineering and security analyst.",
+    "practice": [
+      {
+        "name": "Vulnerabilities",
+        "text": "Servers patched on a schedule, hardened container images, and dependency scanning in the pipeline.",
+        "tags": [
+          "Amazon Inspector",
+          "Snyk",
+          "CrowdStrike"
+        ]
+      },
+      {
+        "name": "Identity and secrets",
+        "text": "One sign-in for a whole organization, roles cut down to what they use, and deploys on short-lived tokens instead of stored keys.",
+        "tags": [
+          "AWS SSO",
+          "IAM",
+          "GitHub OIDC"
+        ]
+      },
+      {
+        "name": "Network and edge",
+        "text": "Private servers behind a VPN, built for six clients so far, and load balancers that only take traffic from Cloudflare.",
+        "tags": [
+          "Cloudflare",
+          "AWS WAF",
+          "AWS Client VPN"
+        ]
+      },
+      {
+        "name": "Detection and response",
+        "text": "Alarms that reach a person, and on-call incident response from written runbooks.",
+        "tags": [
+          "GuardDuty",
+          "Security Hub",
+          "CloudTrail",
+          "PagerDuty"
+        ]
+      },
+      {
+        "name": "Backups",
+        "text": "Nightly copies in a separate AWS account, locked for six months so nobody can delete them.",
+        "tags": [
+          "AWS Backup",
+          "Vault Lock"
+        ]
+      }
+    ],
+    "case": {
+      "name": "A client's AWS account, hardened in a month",
+      "when": "Freelance, November 2026",
+      "figures": [
+        [
+          "210 → 57",
+          "AWS Security Hub findings, none left at critical or high"
+        ],
+        [
+          "1,175 → 0",
+          "high-severity findings on the servers"
+        ]
+      ],
+      "text": "The app servers had firewall rules open to any address. I read 30 days of network logs to see what really connected, rehearsed the change in staging, then closed them with the site live: 12,483 requests in that window and no server errors."
+    },
+    "site": "This site follows the same rules: HTTPS only, a strict content policy and no cookies.",
+    "site_link": "Its Cloudflare settings are code in the public repo."
   }
 }

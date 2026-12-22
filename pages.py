@@ -9,12 +9,9 @@ PDF = "/downloads/Tyler_Bailey_Resume.pdf"
 PHOTO = "/assets/photo.jpg"
 
 
-def gf(q):
-    return f"https://fonts.googleapis.com/css2?{q}&display=swap"
-
-
-SITE_FONTS = gf("family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600")
-RESUME_FONTS = gf("family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1")
+# assets/fonts/, loaded early; the @font-face rules are in the page's own css
+SITE_FONTS = ("geist", "geist-mono")
+RESUME_FONTS = ("instrument-sans", "instrument-serif")
 
 
 def ym(s, month=1):
@@ -30,6 +27,15 @@ def span_years(a, b):
 
 def lis(items, e):
     return "".join(f"<li>{e(x)}</li>" for x in items)
+
+
+def fold(e, label, inner):
+    """On a phone, one line that opens; on wider screens, just the content (site.css: .fold). No script."""
+    return f'<details class="fold"><summary>{e(label)}</summary>{inner}</details>'
+
+
+def tags(items, e):
+    return f'<span class="tags">{"".join(f"<span>{e(t)}</span>" for t in items)}</span>'
 
 
 def newest(h):
@@ -52,7 +58,10 @@ def clients(h, e, wide=6):
     out = []
     for c in h.C["x-clients"]:
         cls = ' class="wide"' if len(c["items"]) > wide else ""
-        out.append(f'<div{cls}><h3>{e(c["via"])}</h3><ul>{lis(c["items"], e)}</ul></div>')
+        ul = f'<ul>{lis(c["items"], e)}</ul>'
+        if len(c["items"]) > 4:
+            ul = fold(e, f'Show all {len(c["items"])}', ul)
+        out.append(f'<div{cls}><h3>{e(c["via"])}</h3>{ul}</div>')
     return "".join(out)
 
 
@@ -199,14 +208,14 @@ def ai_section(h, e):
         return ""
     plats = "".join(f'<li><div><b>{e(p["name"])}<span class="by">{e(p["by"])}</span></b><span>{e(p["text"])}</span></div>'
                     f'<span class="where">{e(p["where"])}</span></li>' for p in A["platforms"])
-    rules = "".join(f'<li>{e(r["text"])}<span class="tags">{"".join(f"<span>{e(t)}</span>" for t in r["tags"])}</span></li>'
-                    for r in A["practices"])
+    rules = "".join(f'<li>{e(r["text"])}{tags(r["tags"], e)}</li>' for r in A["practices"])
+    plats = fold(e, f'The {len(A["platforms"])} platforms', f'<ul class="comp plat">{plats}</ul>')
     return f"""<section class="band sec ai" id="ai"><div class="in">
 <h2>AI platforms</h2>
 <p class="sub">{e(A["sub"])}</p>
 <figure class="flowfig">{flow_svg(e, "lg")}{flow_svg(e, "sm")}<figcaption>{e(A["caption"])}</figcaption></figure>
 <div class="cols">
-<div><ul class="comp plat">{plats}</ul></div>
+<div>{plats}</div>
 <aside class="panel guard">
 <h3>How I run AI agents</h3>
 <ul class="rules">{rules}</ul>
@@ -216,6 +225,34 @@ def ai_section(h, e):
 </div></section>
 """
 
+
+# ---------------------------------------------------------------- home: security
+
+def security_section(h, e):
+    X = h.C.get("x-security")
+    if not X:
+        return ""
+    rows = "".join(f'<li><div><b>{e(r["name"])}</b><span>{e(r["text"])}</span>{tags(r["tags"], e)}</div></li>' for r in X["practice"])
+    c = X["case"]
+    figs = "".join(f'<p class="res"><b>{e(n)}</b>{e(label)}</p>' for n, label in c["figures"])
+    return f"""<section class="band sec" id="security"><div class="in">
+<h2>Security</h2>
+<p class="sub">{e(X["sub"])}</p>
+<div class="cols">
+<ul class="comp guards">{rows}</ul>
+<div class="proof">
+<article class="note"><h3>{e(c["name"])}</h3>
+<p class="meta"><span class="pill">Completed</span>{e(c["when"])}</p>
+<div class="figs">{figs}</div>
+<p>{e(c["text"])}</p></article>
+<p class="own">{e(X["site"])} <a href="{e(h.REPO)}/tree/main/infra">{e(X["site_link"])}</a></p>
+</div>
+</div>
+</div></section>
+"""
+
+
+# ---------------------------------------------------------------- home: the page
 
 def home(h, e):
     B, S, C = h.B, h.S, h.C
@@ -238,14 +275,17 @@ def home(h, e):
 
     def note(p):
         more = f'<p class="more">{e(p["x-result"])}</p>' if p.get("x-result") else ""
+        how = fold(e, "How it was done", f'<ul>{lis(p["highlights"], e)}</ul>{more}')
         return (f'<article class="note"><h3>{e(p["name"])}</h3>'
                 f'<p class="meta"><span class="pill">Completed</span>{e(p["entity"])}, {e(p["x-years"])}</p>'
                 f'<p class="res"><b>{e(p["x-figure"])}</b>{e(p["x-figure-label"])}</p>'
-                f'<p>{e(p["description"])}</p><ul>{lis(p["highlights"], e)}</ul>{more}</article>')
+                f'<p>{e(p["description"])}</p>{how}</article>')
 
     notes = "".join(note(p) for p in newest(h))
     comps = "".join(f'<li><div><b>{e(s["name"])}</b><span>{e(s["text"])}</span></div>'
                     f'<span class="ok"><span class="dot"></span>Available</span></li>' for s in S["services"])
+
+    today = h.groups()[0]["roles"][0]  # today's job stays open on a phone; the others fold
 
     def roles(g):
         multi, out = len(g["roles"]) > 1, []
@@ -253,6 +293,8 @@ def home(h, e):
             yr = f'<span class="yr">{e(r["x-years"])}</span>' if multi else ""
             sm = f'<p>{e(r["summary"])}</p>' if r.get("summary") else ""
             hl = f'<ul>{lis(r["highlights"], e)}</ul>' if r.get("highlights") else ""
+            if hl and r is not today:
+                hl = fold(e, "What I did", hl)
             out.append(f'<div class="role"><h4>{e(r["position"])}{yr}</h4>{sm}{hl}</div>')
         return "".join(out)
 
@@ -269,11 +311,12 @@ def home(h, e):
     jobs = "".join(job(g) for g in h.groups())
     side = "".join(simple(w["x-years"], w["name"], w["position"], w.get("summary"), not w.get("endDate")) for w in side_rows(h))
     earlier = "".join(simple(w["x-years"], w["name"], w["position"], w.get("summary")) for w in early)
+    earlier = fold(e, f"{len(early)} roles before 2013", f'<ol class="log">{earlier}</ol>')
     edu = "".join(simple(f'{d["startDate"]} – {d["endDate"]}', d["institution"], f'{d["studyType"]}, {d["area"]}') for d in ed)
     g0 = h.groups()[0]
     via = S["how"][-1].rstrip(".")
     loc = B["location"]
-    nav = anchors((("ai", "AI"), ("uptime", "Uptime"), ("maintenance", "Maintenance"), ("components", "Components"),
+    nav = anchors((("ai", "AI"), ("security", "Security"), ("uptime", "Uptime"), ("maintenance", "Maintenance"), ("components", "Components"),
                    ("work", "Changelog"), ("clients", "Clients"), ("stack", "Stack"))) + '<a href="/resume/">Resume</a>'
     li, gh = h.ext(h.LI, "LinkedIn", "btn ghost"), h.ext(h.GH, "GitHub", "btn ghost")
     body = f"""<header class="top"><div class="in">
@@ -300,7 +343,7 @@ def home(h, e):
 <p class="acts"><a class="btn" href="{h.mailto}">Email me</a>{li}{gh}</p>
 </aside>
 </div></section>
-{ai_section(h, e)}<section class="band" id="uptime"><div class="in">
+{ai_section(h, e)}{security_section(h, e)}<section class="band" id="uptime"><div class="in">
 <div class="board">
 <div class="bhead"><h2>Uptime, {y0} to today</h2><p class="legend"><i class="on"></i>In the role<i></i>Before or after</p></div>
 <ol class="up">{board}</ol>
@@ -332,7 +375,7 @@ def home(h, e):
 <h3 class="part">Own businesses</h3>
 <ol class="log">{side}</ol>
 <h3 class="part">Earlier roles</h3>
-<ol class="log">{earlier}</ol>
+{earlier}
 <h3 class="part">Education</h3>
 <ol class="log">{edu}</ol>
 </div></section>
@@ -499,37 +542,6 @@ def not_found(h, e):
 
 # ---------------------------------------------------------------- the switch: the site turned off
 
-FIELD_JS = """(()=>{
-const cv=document.querySelector('.field');if(!cv||!cv.getContext)return;
-const g=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const TW=5,TH=18,GX=4,GY=14,R=1.5;
-let w,h,dpr,cols,rows,phase,speed,lit,bg,onC,last=0;
-function tone(v){const p=document.createElement('i');p.style.color='var('+v+')';document.body.append(p);const c=getComputedStyle(p).color;p.remove();return c}
-function tick(x,c,r){x.beginPath();x.roundRect?x.roundRect(c*(TW+GX),r*(TH+GY),TW,TH,R):x.rect(c*(TW+GX),r*(TH+GY),TW,TH);x.fill()}
-function setup(){
-dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;cv.width=w*dpr;cv.height=h*dpr;
-cols=Math.ceil(w/(TW+GX))+1;rows=Math.ceil(h/(TH+GY))+1;const n=cols*rows;
-phase=new Float32Array(n);speed=new Float32Array(n);lit=new Uint8Array(n);
-for(let i=0;i<n;i++){phase[i]=Math.random()*6.283;speed[i]=.35+Math.random()*.9;lit[i]=Math.random()<.16?1:0}
-onC=tone('--tick');bg=document.createElement('canvas');bg.width=cv.width;bg.height=cv.height;
-const b=bg.getContext('2d');b.scale(dpr,dpr);b.fillStyle=tone('--off');
-for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)tick(b,c,r)}
-function frame(t){
-g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.drawImage(bg,0,0);
-g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle=onC;
-const s=t/1000,front=(s*16)%(cols+rows*1.2+40)-20;
-for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const i=r*cols+c;let a=0;
-if(lit[i]){const v=Math.sin(s*speed[i]+phase[i]);a=v>0?v*v*v*.9:0}
-const d=c+r*1.2-front;if(d>-7&&d<7)a=Math.max(a,(1-Math.abs(d)/7)*.5);
-if(a>.02){g.globalAlpha=a;tick(g,c,r)}}
-g.globalAlpha=1}
-function loop(t){if(t-last>33){frame(t);last=t}requestAnimationFrame(loop)}
-setup();if(still)frame(5000);else requestAnimationFrame(loop);
-let z;addEventListener('resize',()=>{clearTimeout(z);z=setTimeout(()=>{setup();if(still)frame(5000)},150)});
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{setup();if(still)frame(5000)});
-})();"""
-
-
 def splash(h, e, path):
     """What /, /resume/ and every unknown address show while site-switch.txt says off: the name, nothing more."""
     name = e(h.B["name"])
@@ -540,6 +552,6 @@ def splash(h, e, path):
 <p class="reach"><a href="{e(h.mailto)}">{e(h.B["email"])}</a></p>
 </div></main>
 <footer class="foot"><div class="in"><span>© {h.year} {name}</span><nav aria-label="Site"><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav></div></footer>
-<script>{FIELD_JS}</script>"""
+<script src="/js/field.js" defer></script>"""
     return dict(path=path, title=h.B["name"], og_title=h.B["name"], description=h.B["name"],
                 css=["site"], fonts=SITE_FONTS, cls="splash-page", body=body, noindex=True, theme="dark")

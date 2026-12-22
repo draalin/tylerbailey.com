@@ -5,6 +5,8 @@
    COLOUR white ground, near-black ink, operational green leading, link blue supporting, pale grey for empty ticks
    TYPE Geist 600 + Geist, with Geist Mono for dates and figures
    LAYOUT laptop: name and status card across the top, uptime board full width beneath; phone: name, status card, board */
+@font-face{font-family:"Geist";font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/geist.woff2) format("woff2")}
+@font-face{font-family:"Geist Mono";font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/geist-mono.woff2) format("woff2")}
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1117);--ink:light-dark(#1f2328,#e6edf3);--mute:light-dark(#59636e,#9198a1);--line:light-dark(#d8dee4,#30363d);--panel:light-dark(#f6f8fa,#151b23);--ok:light-dark(#1a7f37,#3fb950);--tick:light-dark(#2da44e,#2ea043);--off:light-dark(#e3e8ee,#262c36);--link:light-dark(#0969da,#4493f8);--btn:light-dark(#1f2328,#e6edf3);--btnink:light-dark(#ffffff,#0d1117)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -14,6 +16,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-
 a{color:var(--link)}
 img{max-width:100%;display:block}
 h1,h2,h3,h4{margin:0;line-height:1.15;letter-spacing:-.02em}
+h3,h4{letter-spacing:-.01em;word-spacing:.06em}  /* at 16-20px the tighter setting closes the gaps between words */
 .band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .in{max-width:1240px;margin-inline:auto}
 .top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
@@ -175,6 +178,20 @@ h1{font-size:clamp(36px,4.6vw,52px);font-weight:700;align-self:end}
 @media(max-width:640px){.plat .where{align-self:start}}
 @media(max-width:700px){.flowfig{padding:14px 10px 12px}.flowfig svg.lg{display:none}.flowfig svg.sm{display:block}}
 @media(prefers-reduced-motion:reduce){.flowfig .beam{animation:none;stroke-dasharray:none;opacity:.4;filter:none}}
+/* Security: five habits, and one client's account before and after */
+.guards .tags{display:flex;margin:8px 0 0}
+.figs{display:grid;gap:14px;margin:18px 0 4px}
+.figs .res{margin:0}
+.proof{display:grid;gap:16px}
+.own{margin:0;padding:16px 22px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:15px}
+#security .cols{grid-template-columns:minmax(0,1fr) 440px}
+@media(max-width:900px){#security .cols{grid-template-columns:minmax(0,1fr)}.proof{order:-1}}
+/* Phones: long lists sit behind one line that opens. Wider screens show the content and hide the line. */
+.fold>summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none;color:var(--link);font-weight:500}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::before{content:"+";font:500 18px/1 "Geist Mono",ui-monospace,monospace}
+.fold[open]>summary::before{content:"\2212"}
+@supports selector(::details-content){@media(min-width:641px){.fold>summary{display:none}.fold::details-content{content-visibility:visible;block-size:auto}}}
 /* The switch: the splash page, while site-switch.txt says off. Just the name, over a field of uptime ticks. */
 .splash-page{min-height:100svh;display:flex;flex-direction:column}
 .splash-page .field{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 62% 44% at 50% 47%,transparent 34%,#000 82%);mask-image:radial-gradient(ellipse 62% 44% at 50% 47%,transparent 34%,#000 82%)}

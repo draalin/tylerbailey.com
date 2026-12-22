@@ -1,3 +1,7 @@
 dist/
 __pycache__/
 *.pyc
+infra/.terraform/
+infra/*.tfstate*
+infra/*.tfvars
+infra/*.tfplan
