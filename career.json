@@ -97,7 +97,7 @@
         "For the same agency: built the AWS setup for a B2B distributor's Adobe Commerce (Magento 2) store as OpenTofu code, with Amazon ECS environments, deploys that clear the CloudFront cache and production autoscaling sized from load tests.",
         "Also for the agency's clients: AWS as code for an aviation-fuel ordering site, an insurance claims system's migration, a training publisher's WordPress site and a customer portal; and a documented AWS teardown and offboarding for an IT-training company.",
         "SRE for a US automotive warranty provider: monitoring and alerting across the production AWS estate, disaster-recovery readiness, Terraform standards and P1/P2 incident runbooks.",
-        "Backup on-call SRE for a Canadian EDI software company (since 2026): PagerDuty pages answered within 30 minutes, triage from its incident runbooks on AWS, and quarterly incident drills.",
+        "Backup on-call SRE for a Canadian EDI software company (on call from January 2027): 30-minute response to pages, triage from its AWS incident runbooks, and quarterly drills.",
         "Hardened a client's AWS account in a month: Security Hub findings cut from 210 to 57, none critical or high, and 1,175 high-severity server findings cleared.",
         "Run long-term AWS estates in Terraform for a shipping-logistics company (since 2021) and a non-profit (since 2020): NAT gateway consolidation, log-retention cost cuts, OpenTelemetry tracing and CloudWatch RUM, and Amazon Linux 2023 and PHP 8.3 upgrades.",
         "Earlier contracts in defense and AI, entertainment AI, hospitality technology, crypto gaming, compliance training, digital marketing, forest-carbon monitoring, ocean IoT, cybersecurity, real estate, gift cards, e-learning and fitness coaching."
@@ -283,8 +283,7 @@
         "Grafana",
         "ELK",
         "OpenTelemetry",
-        "New Relic",
-        "PagerDuty"
+        "New Relic"
       ]
     },
     {
@@ -606,12 +605,11 @@
       },
       {
         "name": "Detection and response",
-        "text": "Alarms that reach a person, and on-call incident response from written runbooks.",
+        "text": "Alarms that reach a person, and incident response from written runbooks.",
         "tags": [
           "GuardDuty",
           "Security Hub",
-          "CloudTrail",
-          "PagerDuty"
+          "CloudTrail"
         ]
       },
       {
