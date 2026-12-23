@@ -316,8 +316,8 @@ def home(h, e):
     g0 = h.groups()[0]
     via = S["how"][-1].rstrip(".")
     loc = B["location"]
-    nav = anchors((("ai", "AI"), ("security", "Security"), ("uptime", "Uptime"), ("maintenance", "Maintenance"), ("components", "Components"),
-                   ("work", "Changelog"), ("clients", "Clients"), ("stack", "Stack"))) + '<a href="/resume/">Resume</a>'
+    nav = anchors((("ai", "AI"), ("security", "Security"), ("uptime", "Uptime"), ("maintenance", "Projects"), ("components", "Services"),
+                   ("work", "Experience"), ("clients", "Clients"), ("stack", "Stack"))) + '<a href="/resume/">Resume</a>'
     li, gh = h.ext(h.LI, "LinkedIn", "btn ghost"), h.ext(h.GH, "GitHub", "btn ghost")
     body = f"""<header class="top"><div class="in">
 <a class="brand" href="#top"><img src="{PHOTO}" alt="" width="30" height="30">{e(B["name"])}</a>
@@ -350,13 +350,13 @@ def home(h, e):
 </div>
 </div></section>
 <section class="band sec" id="maintenance"><div class="in">
-<h2>Completed maintenance</h2>
-<p class="sub">Three moves to AWS, each planned and finished.</p>
+<h2>Completed projects</h2>
+<p class="sub">Four moves, each planned and finished.</p>
 <div class="notes">{notes}</div>
 </div></section>
 <section class="band sec" id="components"><div class="in cols">
 <div>
-<h2>Components</h2>
+<h2>Services</h2>
 <p class="sub">What I take on as a contractor.</p>
 <ul class="comp">{comps}</ul>
 </div>
@@ -369,7 +369,7 @@ def home(h, e):
 </aside>
 </div></section>
 <section class="band sec" id="work"><div class="in">
-<h2>Changelog</h2>
+<h2>Experience</h2>
 <p class="sub">Every job, newest first. The same history as a printable page: <a href="/resume/">resume</a>.</p>
 <ol class="log">{jobs}</ol>
 <h3 class="part">Own businesses</h3>

@@ -8,7 +8,7 @@ GitHub Pages, and Cloudflare sits in front.
 
 | Address | What it is | Made by |
 |---|---|---|
-| `/` | The status page: AI platforms, security, uptime board from 2008, completed migrations, services, changelog, clients by industry, stack | `pages.home` |
+| `/` | The status page: AI platforms, security, uptime board from 2008, completed projects, services, experience, clients by industry, stack | `pages.home` |
 | `/resume/` | The CV. Printed, it becomes `/downloads/Tyler_Bailey_Resume.pdf` (3 pages, letter) | `pages.resume` |
 | `/privacy/`, `/terms/` | The policies of the "Tyler Bailey" Google sign-in app. Its Google settings link to these two addresses, so keep both addresses and keep the wording as it is | `content/*.html` |
 | `/404.html` | Page not found | `pages.not_found` |

@@ -69,7 +69,7 @@ h1{font-size:clamp(36px,4.6vw,52px);font-weight:700;align-self:end}
 .axis .end{right:0}
 .sec h2{font-size:clamp(26px,3vw,34px)}
 .sub{color:var(--mute);margin:8px 0 24px;max-width:64ch}
-.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .note{border:1px solid var(--line);border-radius:12px;padding:20px 22px}
 .note h3{font-size:19px}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 0;color:var(--mute);font-size:14px}
@@ -86,7 +86,7 @@ h1{font-size:clamp(36px,4.6vw,52px);font-weight:700;align-self:end}
 .comp li:last-child{border-bottom:0}
 .comp b{display:block;font-weight:600}
 .comp li>div span{display:block;color:var(--mute);font-size:15px;margin-top:2px}
-.comp .ok{font-size:14px;white-space:nowrap;align-self:center}
+.comp .ok{font-size:14px;white-space:nowrap;align-self:center;flex:none}
 .comp .ok .dot{width:8px;height:8px;box-shadow:none}
 .panel{border:1px solid var(--line);border-radius:12px;padding:22px;background:var(--panel);position:sticky;top:84px}
 .panel h3{font-size:18px}

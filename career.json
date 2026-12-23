@@ -6,7 +6,7 @@
     "email": "tyler@tylerbailey.com",
     "url": "https://tylerbailey.com",
     "image": "photo.jpg",
-    "summary": "Principal CloudOps lead with 17 years in software development and DevOps, 12 of them on AWS. Runs cloud platforms as code (Terraform, OpenTofu, CloudFormation), builds CI/CD pipelines, and leads migrations, security rollouts and reliability work. Has managed and hired a DevOps team, and brings LLMs into DevOps: generating infrastructure code, reviewing pipelines, and summarizing logs and alerts for faster incident response.",
+    "summary": "Principal CloudOps lead with 17 years in software development and DevOps, 12 of them on AWS. Runs cloud platforms as code (Terraform, OpenTofu, CloudFormation), builds CI/CD pipelines, and leads migrations, security rollouts and reliability work. Has managed and hired a DevOps team. Builds AI agents and MCP servers, and uses LLMs to write infrastructure code, review pipelines, and summarize logs and alerts for faster incident response.",
     "location": {
       "city": "Toronto",
       "region": "Ontario",
@@ -93,8 +93,8 @@
       ],
       "summary": "Part-time remote contracts alongside the full-time role: directly, and through Toptal (since 2020) and 10x Management (since 2022).",
       "highlights": [
-        "For a US digital agency: built the AWS setup for a B2B distributor's Adobe Commerce (Magento 2) store as OpenTofu code, with Amazon ECS environments, deploys that clear the CloudFront cache and production autoscaling sized from load tests.",
-        "For the same agency: wrote the AWS infrastructure as code for a professional association's website and ran its production cutover (live September 2026), with database snapshots before every destructive change.",
+        "For a US digital agency (April to December 2026): wrote the AWS infrastructure as code for a professional association's website and ran its production cutover (live September 2026), with database snapshots before every destructive change.",
+        "For the same agency: built the AWS setup for a B2B distributor's Adobe Commerce (Magento 2) store as OpenTofu code, with Amazon ECS environments, deploys that clear the CloudFront cache and production autoscaling sized from load tests.",
         "Also for the agency's clients: AWS as code for an aviation-fuel ordering site, an insurance claims system's migration, a training publisher's WordPress site and a customer portal; and a documented AWS teardown and offboarding for an IT-training company.",
         "SRE for a US automotive warranty provider: monitoring and alerting across the production AWS estate, disaster-recovery readiness, Terraform standards and P1/P2 incident runbooks.",
         "Backup on-call SRE for a Canadian EDI software company (since 2026): PagerDuty pages answered within 30 minutes, triage from its incident runbooks on AWS, and quarterly incident drills.",
@@ -272,7 +272,8 @@
         "Docker",
         "Amazon ECS",
         "Kubernetes (Rancher, RKE)",
-        "Helm"
+        "Helm",
+        "Linux (Ubuntu, RHEL, Amazon Linux)"
       ]
     },
     {
@@ -282,7 +283,8 @@
         "Grafana",
         "ELK",
         "OpenTelemetry",
-        "New Relic"
+        "New Relic",
+        "PagerDuty"
       ]
     },
     {
@@ -338,6 +340,25 @@
       ]
     },
     {
+      "name": "A professional association's site, live on AWS as code",
+      "entity": "Freelance",
+      "startDate": "2026-06",
+      "endDate": "2026-09",
+      "x-years": "2026",
+      "x-figure": "Live",
+      "x-figure-label": "in production since September 2026",
+      "description": "Done through a US digital agency.",
+      "highlights": [
+        "Wrote the AWS infrastructure as code and ran the production cutover, including the domain switch.",
+        "Took a database snapshot before every destructive change."
+      ],
+      "keywords": [
+        "AWS",
+        "Infrastructure as code",
+        "Amazon RDS"
+      ]
+    },
+    {
       "name": "Off Google Cloud, with security built in",
       "entity": "Revvity",
       "x-from": "Google Cloud",
@@ -363,7 +384,7 @@
   ],
   "meta": {
     "version": "draft 1",
-    "lastModified": "2026-12-22"
+    "lastModified": "2026-12-23"
   },
   "x-site": {
     "intro": "I run cloud platforms as code and put AI agents to work on them safely: Claude, Gemini and OpenAI, on AWS, Google Cloud and Azure, with security built in. 17 years in software and DevOps, 12 of them on AWS. Full-time at Revvity and based in Toronto.",
