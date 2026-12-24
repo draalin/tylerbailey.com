@@ -93,12 +93,12 @@
       ],
       "summary": "Part-time remote contracts alongside the full-time role: directly, and through Toptal (since 2020) and 10x Management (since 2022).",
       "highlights": [
-        "For a US digital agency (April to December 2026): wrote the AWS infrastructure as code for a professional association's website and ran its production cutover (live September 2026), with database snapshots before every destructive change.",
-        "For the same agency: built the AWS setup for a B2B distributor's Adobe Commerce (Magento 2) store as OpenTofu code, with Amazon ECS environments, deploys that clear the CloudFront cache and production autoscaling sized from load tests.",
-        "Also for the agency's clients: AWS as code for an aviation-fuel ordering site, an insurance claims system's migration, a training publisher's WordPress site and a customer portal; and a documented AWS teardown and offboarding for an IT-training company.",
+        "Site reliability for Tediware, a Canadian EDI platform on AWS (since December 2026): sharing its on-call from January 2027, with triage and first response from its incident runbooks.",
+        "For AtlanticBT, a US digital agency (April to December 2026): AWS as code for its clients in banking, insurance, general aviation, agriculture, corporate learning, IT training and law-enforcement e-commerce.",
+        "For one of AtlanticBT's clients, a professional association: wrote its website's AWS infrastructure as code and ran the production cutover (live September 2026), with database snapshots before every destructive change.",
+        "For another, a B2B distributor: built the AWS setup for its Adobe Commerce (Magento 2) store as OpenTofu code, with Amazon ECS environments, deploys that clear the CloudFront cache and production autoscaling sized from load tests.",
         "SRE for a US automotive warranty provider: monitoring and alerting across the production AWS estate, disaster-recovery readiness, Terraform standards and P1/P2 incident runbooks.",
-        "Backup on-call SRE for a Canadian EDI software company (on call from January 2027): 30-minute response to pages, triage from its AWS incident runbooks, and quarterly drills.",
-        "Hardened a client's AWS account in a month: Security Hub findings cut from 210 to 57, none critical or high, and 1,175 high-severity server findings cleared.",
+        "Hardened another client's AWS account in a month: Security Hub findings cut from 210 to 57, none critical or high, and 1,175 high-severity server findings cleared.",
         "Run long-term AWS estates in Terraform for a shipping-logistics company (since 2021) and a non-profit (since 2020): NAT gateway consolidation, log-retention cost cuts, OpenTelemetry tracing and CloudWatch RUM, and Amazon Linux 2023 and PHP 8.3 upgrades.",
         "Earlier contracts in defense and AI, entertainment AI, hospitality technology, crypto gaming, compliance training, digital marketing, forest-carbon monitoring, ocean IoT, cybersecurity, real estate, gift cards, e-learning and fitness coaching."
       ]
@@ -346,7 +346,7 @@
       "x-years": "2026",
       "x-figure": "Live",
       "x-figure-label": "in production since September 2026",
-      "description": "Done through a US digital agency.",
+      "description": "Done for a client of AtlanticBT, a US digital agency.",
       "highlights": [
         "Wrote the AWS infrastructure as code and ran the production cutover, including the domain switch.",
         "Took a database snapshot before every destructive change."
@@ -362,7 +362,7 @@
       "entity": "Revvity",
       "x-from": "Google Cloud",
       "startDate": "2022-08",
-      "x-years": "2022 – Present",
+      "x-years": "",
       "x-figure": "GCP → AWS",
       "x-figure-label": "with minimal downtime",
       "description": "Some of Revvity's infrastructure ran on Google Cloud.",
@@ -456,7 +456,7 @@
     {
       "via": "Directly",
       "items": [
-        "EDI software for supply chains (since 2026)",
+        "Tediware: EDI software for supply chains (since 2026)",
         "Shipping logistics (since 2021)",
         "Real estate",
         "Gift cards",
@@ -467,7 +467,7 @@
     {
       "via": "Through Toptal",
       "items": [
-        "A US digital agency and its clients",
+        "AtlanticBT, a US digital agency (2026)",
         "A US automotive warranty provider",
         "A non-profit (since 2020)",
         "Defense and AI",
@@ -478,6 +478,18 @@
         "Workplace-compliance training",
         "Performance digital marketing",
         "Climate tech: forest-carbon monitoring"
+      ]
+    },
+    {
+      "via": "AtlanticBT's clients (2026)",
+      "items": [
+        "Banking",
+        "Insurance claims",
+        "General aviation",
+        "Agriculture",
+        "Corporate learning",
+        "IT training",
+        "Law-enforcement e-commerce"
       ]
     },
     {
@@ -551,7 +563,7 @@
         ]
       },
       {
-        "text": "Secrets stay out of prompts and repos. A commit hook refuses anything that looks like a key, and this site's build fails if a client's name appears.",
+        "text": "Secrets stay out of prompts and repos. A commit hook refuses anything that looks like a key, and this site's build fails if a private client's name appears.",
         "tags": [
           "LLM02",
           "MCP01"
@@ -634,7 +646,7 @@
           "high-severity findings on the servers"
         ]
       ],
-      "text": "The app servers had firewall rules open to any address. I read 30 days of network logs to see what really connected, rehearsed the change in staging, then closed them with the site live: 12,483 requests in that window and no server errors."
+      "text": "The app servers had firewall rules open to any address. I read 30 days of network logs to see what really connected, rehearsed the change in staging, then closed them with the site live: 12,483 requests in that window and no server errors. This client isn't named anywhere on this site."
     },
     "site": "This site follows the same rules: HTTPS only, a strict content policy and no cookies.",
     "site_link": "Its Cloudflare settings are code in the public repo."

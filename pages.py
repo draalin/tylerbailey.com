@@ -54,6 +54,12 @@ def user(h, network):
     return next(p["username"] for p in h.B["profiles"] if p["network"] == network)
 
 
+def clients_sub(h):
+    """Most clients stay unnamed, so this links the one a visitor can check (above the lists: phones fold those)."""
+    return ("Contract clients by industry. Most names stay private; "
+            + h.ext("https://tediware.com/company", "Tediware lists me on its company page") + ".")
+
+
 def clients(h, e, wide=6):
     out = []
     for c in h.C["x-clients"]:
@@ -277,7 +283,7 @@ def home(h, e):
         more = f'<p class="more">{e(p["x-result"])}</p>' if p.get("x-result") else ""
         how = fold(e, "How it was done", f'<ul>{lis(p["highlights"], e)}</ul>{more}')
         return (f'<article class="note"><h3>{e(p["name"])}</h3>'
-                f'<p class="meta"><span class="pill">Completed</span>{e(p["entity"])}, {e(p["x-years"])}</p>'
+                f'<p class="meta"><span class="pill">Completed</span>{e(", ".join(x for x in (p["entity"], p["x-years"]) if x))}</p>'
                 f'<p class="res"><b>{e(p["x-figure"])}</b>{e(p["x-figure-label"])}</p>'
                 f'<p>{e(p["description"])}</p>{how}</article>')
 
@@ -382,7 +388,7 @@ def home(h, e):
 <section class="band sec" id="clients"><div class="in duo">
 <div>
 <h2>Clients</h2>
-<p class="sub">Contract clients by industry. Names stay private.</p>
+<p class="sub">{clients_sub(h)}</p>
 <div class="cl">{clients(h, e)}</div>
 </div>
 <div id="stack">
@@ -498,7 +504,7 @@ def resume(h, e):
 <section class="sec short"><h2>Earlier roles</h2><div>{earlier}</div></section>
 <section class="sec short"><h2>Education</h2><div>{edu}</div></section>
 <section class="sec" id="skills"><h2>Skills</h2><dl class="skills">{skills_dl(h, e, wrap=False)}</dl></section>
-<section class="sec web" id="clients"><h2>Clients</h2><div><p>Contract clients by industry. Names stay private.</p><div class="cl">{clients(h, e)}</div></div></section>
+<section class="sec web" id="clients"><h2>Clients</h2><div><p>{clients_sub(h)}</p><div class="cl">{clients(h, e)}</div></div></section>
 <section class="sec web" id="contract"><h2>Contract work</h2><div>
 <dl class="svc">{svc}</dl>
 <div class="two"><div><h3>How I work</h3><ul>{lis(S["how"], e)}</ul></div>
