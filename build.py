@@ -4,20 +4,26 @@
     python3 build.py            build the site into dist/
     python3 build.py --pdf      build, then print /resume/ to dist/downloads/Tyler_Bailey_Resume.pdf
                                 (needs Chrome or Chromium: CHROME_BIN, google-chrome, chromium)
-    python3 build.py --check    check dist/: required pages, every internal link and #anchor,
-                                the Google app wording on /privacy/, no em dashes, no client names
+    python3 build.py --check    check dist/: required pages, every internal link and #anchor, the Google app wording on
+                                /privacy/, nothing the content policy blocks, no em dashes, no private client names;
+                                and that the files and links README.md names exist
     python3 build.py --serve    build, then serve dist/ like GitHub Pages on http://127.0.0.1:8000
                                 (PORT to change it; unknown paths get 404.html)
+    python3 build.py --live     check the published site as a browser would ask for it: every address, the redirects to
+                                https, the security headers, and how long security.txt has left
+    python3 build.py --names [FILE]   stop a commit that names a private client, in the staged files or in FILE, the
+                                commit's message (.githooks/ runs it; it needs the private list, which isn't in this repo)
 
 The switch: site-switch.txt says on (the site) or off (a splash page with just the name at every address but
 /privacy/ and /terms/, and no resume PDF). SITE_SWITCH=off in the environment previews it locally.
 
 Pages: / (the status page), /resume/ (the printed CV, which is also the PDF), /privacy/ and
 /terms/ (the "Tyler Bailey" Google app's policies, wording unchanged), /404.html.
-Words live in career.json; layout in pages.py and css/. Clients are described, never named.
+Words live in career.json; layout in pages.py and css/. Clients are described by industry; most names stay private.
 """
 import datetime
 import functools
+import gzip
 import hashlib
 import html
 import http.server
@@ -30,12 +36,14 @@ import struct
 import subprocess
 import sys
 import threading
+import time
+import urllib.error
+import urllib.request
 
 HERE = pathlib.Path(__file__).resolve().parent
 DIST = HERE / "dist"
 SITE = "https://tylerbailey.com"
 PDF_PATH = "downloads/Tyler_Bailey_Resume.pdf"
-PRIVATE_NAMES = HERE.parent / "career" / "PRIVATE-client-names.md"  # local only, never in the repo
 HEADERS = HERE / "infra" / "headers.json"  # the response headers Cloudflare adds; --serve sends them too
 SWITCH = HERE / "site-switch.txt"  # on = the site; off = the splash page everywhere but /privacy/ and /terms/
 
@@ -47,6 +55,24 @@ def switch():
     if word not in ("on", "off"):
         sys.exit(f"site-switch.txt must say on or off, not {raw.strip()!r}")
     return word
+
+
+def private_names():
+    """The client names that stay off the site and out of this repo, or None where the private list isn't: on GitHub, or in
+    a clone elsewhere. It sits beside the main checkout, so a worktree finds it through git."""
+    homes = [HERE.parent]
+    git = subprocess.run(["git", "-C", str(HERE), "rev-parse", "--path-format=absolute", "--git-common-dir"], capture_output=True, text=True)
+    if git.returncode == 0:
+        homes.append(pathlib.Path(git.stdout.strip()).parent.parent)
+    found = next((f for f in (h / "career" / "PRIVATE-client-names.md" for h in homes) if f.exists()), None)
+    if found is None:
+        return None
+    names = set()
+    for line in found.read_text(encoding="utf-8").splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if line.startswith("|") and len(cells) >= 2 and not set(cells[1]) <= set("-: ") and cells[1] != "Name":
+            names |= {n for n in re.split(r"\s*[/,]\s*", cells[1].strip("*` ")) if len(n) >= 3}
+    return names
 
 
 def e(s):
@@ -335,14 +361,11 @@ def check():
     for words in ("Google API Services User Data Policy", "Limited Use requirements"):
         if words not in priv:
             problems.append(f"privacy/index.html: lost the wording {words!r}")
-    if PRIVATE_NAMES.exists():  # local only: the key to client names never leaves the laptop
-        names = set()
-        for line in PRIVATE_NAMES.read_text(encoding="utf-8").splitlines():
-            cells = [c.strip() for c in line.strip().strip("|").split("|")]
-            if line.startswith("|") and len(cells) >= 2 and not set(cells[1]) <= set("-: ") and cells[1] != "Name":
-                for n in re.split(r"\s*[/,]\s*", cells[1].strip("*` ")):
-                    if len(n) >= 3:
-                        names.add(n)
+    problems += [f"README.md: {what}" for what in readme_problems()]
+    names = private_names()
+    if names is None:
+        print("client names: not checked, the private list isn't here")
+    else:
         texts = [html.unescape(d).lower() for d in docs.values()] + [pdf_text.lower()]
         texts += [(HERE / n).read_text(encoding="utf-8").lower() for n in ("career.json", "README.md") if (HERE / n).exists()]
         hits = sorted(n for n in names if any(n.lower() in t for t in texts))
@@ -368,8 +391,107 @@ def check():
     return not problems
 
 
+def readme_problems():
+    """What README.md points at and isn't here: links to files, #anchors, and the paths it names in `code`."""
+    text = (HERE / "README.md").read_text(encoding="utf-8")
+    prose = re.sub(r"^```.*?^```", "", text, flags=re.S | re.M)
+    heads = {re.sub(r"[^\w\- ]", "", h.strip().lower()).replace(" ", "-") for h in re.findall(r"^#+ (.+)$", prose, flags=re.M)}
+    out = []
+    for target in re.findall(r"\]\(([^)\s]+)\)", prose):
+        if target.startswith("#"):
+            if target[1:] not in heads:
+                out.append(f"no heading for {target}")
+        elif "://" not in target and not (HERE / target.split("#")[0]).exists():
+            out.append(f"broken link {target}")
+    for path in re.findall(r"`((?:[\w.-]+/)*[\w.-]+(?:/|\.(?:py|json|css|js|html|txt|yml|tf|hcl|md|png|svg)))`", prose):
+        if not path.startswith("dist") and not (HERE / path).exists() and not list(HERE.glob(f"**/{path}")):
+            out.append(f"names {path}, which isn't in the repo")
+    return out
+
+
+def names(message=None):
+    """For the commit hooks: no private client name in the staged files, or in the commit's message."""
+    listed = private_names()
+    if listed is None:
+        print("client names: not checked, the private list isn't here")
+        return True
+    if message:
+        texts = {"the commit message": pathlib.Path(message).read_text(encoding="utf-8")}
+    else:
+        def git(*a):
+            return subprocess.run(["git", "-C", str(HERE), *a], capture_output=True, check=True).stdout
+        staged = [f for f in git("diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z").decode().split("\0") if f]
+        texts = {f: f + "\n" + git("show", f":{f}").decode("utf-8", "ignore") for f in staged}
+    hits = [f"{where}: a private client name ({n})" for where, t in texts.items() for n in sorted(listed) if n.lower() in t.lower()]
+    for h in hits:
+        print("STOPPED:", h, file=sys.stderr)
+    return not hits
+
+
+def fetch(url, tries=3):
+    """One answer as a browser would get it: (status, headers, body). It asks for gzip, because GitHub's CDN once kept a
+    stale 404 for the compressed stylesheet only, and it doesn't follow redirects."""
+    class Stay(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *a):
+            return None
+    ask = urllib.request.Request(url, headers={"User-Agent": "tylerbailey.com live check", "Accept-Encoding": "gzip"})
+    for n in range(tries):
+        try:
+            with urllib.request.build_opener(Stay).open(ask, timeout=20) as r:
+                return r.status, r.headers, r.read()
+        except urllib.error.HTTPError as err:
+            if err.code < 500 or n == tries - 1:
+                return err.code, err.headers, err.read()
+        except OSError:
+            if n == tries - 1:
+                raise
+        time.sleep(5 * (n + 1))
+
+
+def live():
+    """The published site: addresses, redirects, headers, the files its pages load, and security.txt's expiry."""
+    problems, on, bare = [], switch() == "on", SITE.split("//")[1]
+    for url in (f"http://{bare}/", f"https://www.{bare}/"):
+        status, headers, _ = fetch(url)
+        if status not in (301, 308) or headers.get("Location") != f"{SITE}/":
+            problems.append(f"{url} should send people to {SITE}/, but answers {status} {headers.get('Location') or ''}")
+    want = {"/": 200, "/resume/": 200, "/privacy/": 200, "/terms/": 200, "/no-such-page": 404, "/robots.txt": 200,
+            "/sitemap.xml": 200, "/.well-known/security.txt": 200, f"/{PDF_PATH}": 200 if on else 404}
+    files = set()
+    for path, expected in want.items():
+        status, headers, body = fetch(SITE + path)
+        if status != expected:
+            problems.append(f"{path} answers {status}, not {expected}")
+        for name, value in headers_for(path).items():
+            if headers.get(name) != value:
+                problems.append(f"{path}: {name} is {headers.get(name)!r}, not what infra/headers.json says")
+        hsts = headers.get("Strict-Transport-Security") or ""
+        if "max-age=31536000" not in hsts or "includeSubDomains" not in hsts:
+            problems.append(f"{path}: Strict-Transport-Security is {hsts!r}")
+        text = (gzip.decompress(body) if headers.get("Content-Encoding") == "gzip" else body).decode("utf-8", "ignore")
+        if "html" in (headers.get("Content-Type") or ""):
+            files |= {f for f in re.findall(r'\b(?:src|href)="(/[^"#]+)"', text) if re.search(r"\.\w+(\?|$)", f)}
+        if path.endswith("security.txt"):
+            until = re.search(r"^Expires: (\S+)", text, flags=re.M)
+            left = (datetime.datetime.fromisoformat(until[1].replace("Z", "+00:00")) - datetime.datetime.now(datetime.timezone.utc)).days if until else -1
+            if left < 30:
+                problems.append(f"{path} runs out in {left} days: publish the site again (Actions, Site, Run workflow on main)")
+    for f in sorted(files):
+        status = fetch(SITE + f)[0]
+        if status != 200:
+            problems.append(f"{f}, which a page loads, answers {status}")
+    for p in problems:
+        print("PROBLEM:", p)
+    print(f"checked {SITE}: {len(want)} addresses and the {len(files)} files they load: " + ("all good" if not problems else f"{len(problems)} problems"))
+    return not problems
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
+    if args[:1] == ["--names"]:
+        sys.exit(0 if names(*args[1:2]) else 1)
+    if args == ["--live"]:
+        sys.exit(0 if live() else 1)
     if args != ["--check"]:       # on its own, --check tests what's in dist/ already
         build()
         if "--pdf" in args:

@@ -3,7 +3,7 @@
 Each page function returns a dict that build.document() wraps in the shared <head>:
 path, title, og_title, description, css (list), fonts, cls, body, and optionally noindex / person.
 Every internal link is root-absolute ("/resume/"), because GitHub Pages serves 404.html at any depth.
-Clients are described, never named.
+Clients are described by industry; most names stay private.
 """
 PDF = "/downloads/Tyler_Bailey_Resume.pdf"
 PHOTO = "/assets/photo.jpg"

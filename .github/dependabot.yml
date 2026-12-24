@@ -1,0 +1,30 @@
+# One pull request a month with every update, and only for versions that have been out for a week, so a bad release has
+# time to be caught. Security fixes don't wait: they come on their own. The checks in pages.yml run on each one.
+version: 2
+
+multi-ecosystem-groups:
+  monthly:
+    schedule:
+      interval: monthly
+
+updates:
+  - package-ecosystem: github-actions  # also keeps .github/workflows/actions.lock in step
+    directory: /
+    patterns: ["*"]
+    multi-ecosystem-group: monthly
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: pip  # .github/requirements-lint.txt
+    directory: /.github
+    patterns: ["*"]
+    multi-ecosystem-group: monthly
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: opentofu  # the Cloudflare provider
+    directory: /infra
+    patterns: ["*"]
+    multi-ecosystem-group: monthly
+    cooldown:
+      default-days: 7
