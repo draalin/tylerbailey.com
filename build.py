@@ -341,14 +341,14 @@ def check():
                 path = ref.split("#")[0].split("?")[0]
                 if not out_file(path).exists():
                     problems.append(f"{rel}: broken link {ref}")
-        for tag in re.findall(r"<(?:link|script|img|iframe|source)\b[^>]*>", doc):  # the content policy would block these
+        for tag in re.findall(r"<(?:link|script|img|iframe|source)\b[^>]*>", doc, flags=re.I):  # the content policy would block these
             if 'rel="canonical"' not in tag and re.search(r'\b(?:src|href)="(?:https?:)?//', tag):
                 problems.append(f"{rel}: loads something from another site: {tag[:90]}")
-        if re.search(r'<script(?![^>]*(?:\bsrc=|application/ld\+json))[^>]*>|\son[a-z]+="|<style\b', doc):
+        if re.search(r'<script(?![^>]*(?:\bsrc=|application/ld\+json))[^>]*>|\son[a-z]+="|<style\b', doc, flags=re.I):
             problems.append(f"{rel}: an inline script or style block, which the content policy blocks")
         if "—" in html.unescape(doc):
             problems.append(f"{rel}: em dash on the page")
-        for ld in re.findall(r'<script type="application/ld\+json">(.*?)</script>', doc, flags=re.S):
+        for ld in re.findall(r'<script type="application/ld\+json">(.*?)</script>', doc, flags=re.S | re.I):
             try:
                 json.loads(ld)
             except ValueError as err:
