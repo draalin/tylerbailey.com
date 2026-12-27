@@ -36,49 +36,28 @@ def data_uri(mime, raw):
 
 
 def card(h):
+    """The home page's look on a card: photo, name, title and status over the same skyline."""
     e = html.escape
-    rows = pages.uptime_rows(h)[:4]
-    photo = data_uri("image/jpeg", (ASSETS / "photo.jpg").read_bytes())
-
-    def row(r):
-        ticks = "".join('<i class="on"></i>' if t else "<i></i>" for t in r["ticks"])
-        when = f'<span class="dot"></span>Since {r["start"]}' if r["end"] is None else e(pages.span_years(r["start"], r["end"]))
-        cls = ' class="cur"' if r["end"] is None else ""
-        return f'<li{cls}><b>{e(r["name"])}</b><div class="strip">{ticks}</div><span class="when">{when}</span></li>'
-
-    return f"""<!DOCTYPE html><html><head><meta charset="utf-8">
-<link rel="stylesheet" href="{pages.SITE_FONTS}">
-<style>
+    fonts = "".join(f'@font-face{{font-family:"{n}";font-weight:100 900;src:url({data_uri("font/woff2", (ASSETS / "fonts" / f).read_bytes())})}}'
+                    for n, f in (("Geist", "geist.woff2"), ("Geist Mono", "geist-mono.woff2")))
+    return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{fonts}
 *{{box-sizing:border-box;margin:0}}
 html,body{{width:1200px;height:630px;overflow:hidden}}
-body{{background:#fff;color:#1f2328;font-family:Geist,system-ui,sans-serif;padding:56px 64px 0;position:relative}}
-.id{{display:grid;grid-template-columns:150px 1fr;column-gap:36px;align-items:center}}
-img{{width:150px;height:150px;border-radius:50%;object-fit:cover;object-position:50% 30%;grid-row:span 3}}
-h1{{font-size:68px;font-weight:700;letter-spacing:-.025em;line-height:1}}
-.role{{font-size:27px;color:#59636e;margin-top:10px}}
-.ok{{display:inline-flex;align-items:center;gap:14px;margin-top:20px;color:#1a7f37;font-size:26px;font-weight:600;
-  padding:10px 22px 10px 18px;border-radius:999px;border:2px solid #a9d8b6;background:#f0f9f2;justify-self:start}}
-.dot{{width:14px;height:14px;border-radius:50%;background:#1a7f37;flex:none;box-shadow:0 0 0 5px #c9ebd2}}
-ol{{list-style:none;padding:0;margin-top:40px;border:2px solid #d8dee4;border-radius:16px;overflow:hidden}}
-li{{display:grid;grid-template-columns:300px 1fr 150px;gap:24px;align-items:center;padding:13px 24px;border-bottom:2px solid #d8dee4}}
-li:last-child{{border-bottom:0}}
-li b{{font-size:21px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
-.strip{{display:flex;gap:2px;height:30px}}
-.strip i{{flex:1;border-radius:2px;background:#e3e8ee}}
-.strip i.on{{background:#2da44e}}
-.when{{display:flex;justify-content:flex-end;align-items:center;gap:10px;font:500 19px "Geist Mono",monospace;color:#59636e;white-space:nowrap}}
-.cur .when{{color:#1a7f37}}
-.when .dot{{width:10px;height:10px;box-shadow:none}}
-.url{{position:absolute;right:64px;bottom:30px;font:500 22px "Geist Mono",monospace;color:#59636e}}
-.cap{{position:absolute;left:64px;bottom:30px;font-size:20px;color:#59636e}}
+body{{background:#0d1117;color:#e6edf3;font-family:Geist,sans-serif;padding:60px 64px 0;position:relative}}
+.ok{{display:flex;align-items:center;gap:16px;color:#3fb950;font-size:27px;font-weight:600}}
+.dot{{width:16px;height:16px;border-radius:50%;background:#3fb950;box-shadow:0 0 0 7px #3fb95038}}
+.id{{display:grid;grid-template-columns:150px 1fr;column-gap:34px;align-items:center;margin-top:40px}}
+img{{width:150px;height:150px;border-radius:50%;object-fit:cover;object-position:50% 30%}}
+h1{{font-size:88px;font-weight:600;letter-spacing:-.045em;line-height:1}}
+.role{{font-size:29px;color:#9198a1;margin-top:12px}}
+.sky{{position:absolute;left:0;right:0;bottom:0;height:300px;overflow:hidden;background:radial-gradient(ellipse 46% 74% at 52% 84%,#17321f,transparent)}}
+.sky svg{{position:absolute;left:50%;bottom:0;height:100%;transform:translateX(-50%)}}
+.url{{position:absolute;right:64px;top:62px;font:500 24px "Geist Mono",monospace;color:#9198a1}}
 </style></head><body>
-<div class="id"><img src="{photo}" alt="">
-<h1>{e(h.B["name"])}</h1>
-<p class="role">{e(h.B["label"])}</p>
-<p class="ok"><span class="dot"></span>{e(h.S["status"]["headline"])}</p></div>
-<ol>{"".join(row(r) for r in rows)}</ol>
-<p class="cap">Uptime, {pages.Y0} to today</p>
-<p class="url">{e(h.B["url"].split("//", 1)[1])}</p>
+<p class="ok"><span class="dot"></span>{e(h.S["status"])}</p>
+<div class="id"><img src="{data_uri("image/jpeg", (ASSETS / "photo.jpg").read_bytes())}" alt=""><div><h1>{e(h.name)}</h1><p class="role">{e(h.S["title"])}</p></div></div>
+<p class="url">{e(h.S["url"].split("//", 1)[1])}</p>
+{pages.skyline()}
 </body></html>"""
 
 

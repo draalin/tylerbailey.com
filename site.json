@@ -1,0 +1,15 @@
+{
+  "name": "Tyler Bailey",
+  "title": "Principal DevOps Developer (CloudOps Engineering Lead)",
+  "email": "tyler@tylerbailey.com",
+  "url": "https://tylerbailey.com",
+  "location": {"city": "Toronto", "region": "Ontario", "country": "CA"},
+  "profiles": {
+    "LinkedIn": "https://www.linkedin.com/in/tylerbailey0316",
+    "GitHub": "https://github.com/draalin"
+  },
+  "status": "All systems operational",
+  "intro": "I run cloud platforms as code and put AI agents to work on them safely, with security built in. In software and DevOps since 2009, on AWS since 2014.",
+  "skills": ["AWS", "Terraform", "Kubernetes", "CI/CD", "Cloud security", "AI agents"],
+  "description": "Tyler Bailey, Principal DevOps Developer in Toronto: cloud platforms as code, and AI agents on AWS, Google Cloud and Azure with security built in."
+}

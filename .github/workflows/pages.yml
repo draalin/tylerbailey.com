@@ -32,12 +32,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Build the pages and print the resume PDF
-        run: python3 build.py --pdf
-        env:
-          CHROME_BIN: google-chrome
+      - name: Build the pages
+        run: python3 build.py
 
-      - name: Check links, anchors, the policy wording, the PDF and this repo's README
+      - name: Check links, anchors, the policy wording, the resume PDF and this repo's README
         run: python3 build.py --check
 
       - name: Keep the built site for the publish job

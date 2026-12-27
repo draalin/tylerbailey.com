@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
-"""Build tylerbailey.com from career.json, with the Python standard library only.
+"""Build tylerbailey.com from site.json, with the Python standard library only.
 
     python3 build.py            build the site into dist/
-    python3 build.py --pdf      build, then print /resume/ to dist/downloads/Tyler_Bailey_Resume.pdf
-                                (needs Chrome or Chromium: CHROME_BIN, google-chrome, chromium)
-    python3 build.py --check    check dist/: required pages, every internal link and #anchor, the Google app wording on
-                                /privacy/, nothing the content policy blocks, no em dashes, no private client names;
-                                and that the files and links README.md names exist
+    python3 build.py --check    check dist/: required files, every internal link and #anchor, the Google app wording on
+                                /privacy/, the resume PDF, nothing the content policy blocks, no em dashes, no private client
+                                names; and that the files and links README.md names exist
     python3 build.py --serve    build, then serve dist/ like GitHub Pages on http://127.0.0.1:8000
                                 (PORT to change it; unknown paths get 404.html)
     python3 build.py --live     check the published site as a browser would ask for it: every address, the redirects to
@@ -17,9 +15,8 @@
 The switch: site-switch.txt says on (the site) or off (a splash page with just the name at every address but
 /privacy/ and /terms/, and no resume PDF). SITE_SWITCH=off in the environment previews it locally.
 
-Pages: / (the status page), /resume/ (the printed CV, which is also the PDF), /privacy/ and
-/terms/ (the "Tyler Bailey" Google app's policies, wording unchanged), /404.html.
-Words live in career.json; layout in pages.py and css/. Clients are described by industry; most names stay private.
+Pages: / (one short page), /resume/ (opens the PDF in downloads/), /privacy/ and /terms/ (the "Tyler Bailey" Google app's
+policies, wording unchanged), /404.html. Words live in site.json; layout in pages.py and css/.
 """
 import datetime
 import functools
@@ -44,6 +41,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 DIST = HERE / "dist"
 SITE = "https://tylerbailey.com"
 PDF_PATH = "downloads/Tyler_Bailey_Resume.pdf"
+FONTS = ("geist", "geist-mono")  # assets/fonts/, loaded early; css/site.css has their @font-face rules
 HEADERS = HERE / "infra" / "headers.json"  # the response headers Cloudflare adds; --serve sends them too
 SWITCH = HERE / "site-switch.txt"  # on = the site; off = the splash page everywhere but /privacy/ and /terms/
 
@@ -79,58 +77,13 @@ def e(s):
     return html.escape(str(s), quote=True)
 
 
-def yrs(start, end):
-    if end is None:
-        return f"{start} – Present"
-    return str(start) if start == end else f"{start} – {end}"
-
-
 class H:
-    """Everything a page needs: the career data and the shared links."""
+    """Everything a page needs: the words in site.json, and today's year."""
 
     def __init__(self):
-        self.C = json.loads((HERE / "career.json").read_text(encoding="utf-8"))
-        self.B, self.S = self.C["basics"], self.C["x-site"]
-        self.LI, self.GH = self.prof("LinkedIn"), self.prof("GitHub")
-        self.REPO = f"{self.GH}/tylerbailey.com"
-        today = datetime.date.today()
-        self.now, self.year = (today.year, today.month), today.year
-
-    def prof(self, network):
-        return next(p["url"] for p in self.B["profiles"] if p["network"] == network)
-
-    @property
-    def mailto(self):
-        return f"mailto:{self.B['email']}"
-
-    def address(self, cls="addr"):
-        return f'<a class="{cls}" href="mailto:{e(self.B["email"])}">{e(self.B["email"])}</a>'
-
-    def ext(self, url, label, cls=""):
-        c = f' class="{cls}"' if cls else ""
-        return f'<a{c} href="{e(url)}" target="_blank" rel="noopener">{e(label)}</a>'
-
-    def groups(self):
-        order, g = [], {}
-        for w in self.C["work"]:
-            if w.get("x-kind") != "job":
-                continue
-            k = w.get("x-org") or w["name"]
-            if k not in g:
-                g[k] = []
-                order.append(k)
-            g[k].append(w)
-        out = []
-        for k in order:
-            roles = g[k]
-            start = min(int(r["startDate"][:4]) for r in roles)
-            end = None if any("endDate" not in r for r in roles) else max(int(r["endDate"][:4]) for r in roles)
-            out.append(dict(key=k, name=roles[0]["name"], was=roles[0].get("x-was"), start=start, end=end,
-                            years=yrs(start, end), roles=roles))
-        return out
-
-    def rows(self, kinds):
-        return [w for w in self.C["work"] if w.get("x-kind") in kinds]
+        self.S = json.loads((HERE / "site.json").read_text(encoding="utf-8"))
+        self.name, self.mailto = self.S["name"], f'mailto:{self.S["email"]}'
+        self.year = datetime.date.today().year
 
 
 @functools.lru_cache(maxsize=None)
@@ -139,19 +92,20 @@ def version(name):
 
 
 def person(h):
-    B, loc = h.B, h.B["location"]
-    ld = {"@context": "https://schema.org", "@type": "Person", "name": B["name"], "jobTitle": B["label"],
-          "url": f"{SITE}/", "image": f"{SITE}/assets/photo.jpg", "sameAs": [h.LI, h.GH],
-          "address": {"@type": "PostalAddress", "addressLocality": loc["city"], "addressRegion": loc["region"],
-                      "addressCountry": loc["countryCode"]}}
+    loc = h.S["location"]
+    ld = {"@context": "https://schema.org", "@type": "Person", "name": h.name, "jobTitle": h.S["title"], "url": f"{SITE}/",
+          "image": f"{SITE}/assets/photo.jpg", "sameAs": list(h.S["profiles"].values()), "knowsAbout": h.S["skills"],
+          "address": {"@type": "PostalAddress", "addressLocality": loc["city"], "addressRegion": loc["region"], "addressCountry": loc["country"]}}
     return '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
 
 
 def document(h, p):
     url = SITE + p["path"]
     meta = '<meta name="robots" content="noindex">' if p.get("noindex") else f'<link rel="canonical" href="{url}">'
-    css = "".join(f'<link rel="stylesheet" href="/css/{n}.css?v={version(n)}">\n' for n in p["css"])
-    fonts = "".join(f'<link rel="preload" href="/assets/fonts/{n}.woff2" as="font" type="font/woff2" crossorigin>\n' for n in p["fonts"])
+    if p.get("refresh"):  # GitHub Pages can't redirect, so the page itself does
+        meta += f'\n<meta http-equiv="refresh" content="0; url={p["refresh"]}">'
+    css = f'<link rel="stylesheet" href="/css/site.css?v={version("site")}">\n'
+    fonts = "".join(f'<link rel="preload" href="/assets/fonts/{n}.woff2" as="font" type="font/woff2" crossorigin>\n' for n in FONTS)
     ld = person(h) if p.get("person") else ""
     theme = p.get("theme")  # "dark" pins the dark colours, whatever the visitor's setting
     root = f' data-theme="{theme}"' if theme else ""
@@ -162,7 +116,7 @@ def document(h, p):
            f'<meta property="og:image" content="{SITE}/assets/og.png">\n'
            '<meta property="og:image:width" content="1200">\n'
            '<meta property="og:image:height" content="630">\n'
-           f'<meta property="og:image:alt" content="{e(h.B["name"])}, {e(h.B["label"])}.">\n'
+           f'<meta property="og:image:alt" content="{e(h.name)}, {e(h.S["title"])}.">\n'
            '<meta name="twitter:card" content="summary_large_image">')
     return f"""<!DOCTYPE html>
 <html lang="en-CA"{root}>
@@ -177,7 +131,7 @@ def document(h, p):
 <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta property="og:type" content="{p.get("og_type", "website")}">
-<meta property="og:site_name" content="{e(h.B["name"])}">
+<meta property="og:site_name" content="{e(h.name)}">
 <meta property="og:title" content="{e(p["og_title"])}">
 <meta property="og:description" content="{e(p["description"])}">
 <meta property="og:url" content="{url}">
@@ -229,7 +183,7 @@ def build():
     for name in ("privacy", "terms"):
         built.append(pages.legal(h, e, name, (HERE / "content" / f"{name}.html").read_text(encoding="utf-8"), meta[name]))
     for p in built:
-        p["noimage"] = p.get("noimage") or off  # the card shows the career: not while the site is off
+        p["noimage"] = p.get("noimage") or off  # the card says what he does: not while the site is off
         f = out_file(p["path"])
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(document(h, p), encoding="utf-8")
@@ -242,8 +196,10 @@ def build():
     if off:
         (DIST / "assets" / "og.png").unlink()
         shutil.copytree(HERE / "js", DIST / "js")
+    else:
+        shutil.copytree(HERE / "downloads", DIST / "downloads")
     listed = [p["path"] for p in built if not p.get("noindex")]
-    day = h.C.get("meta", {}).get("lastModified", datetime.date.today().isoformat())[:10]
+    day = datetime.date.today().isoformat()
     urls = "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{day}</lastmod></url>\n" for u in listed)
     (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
                                       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n", encoding="utf-8")
@@ -284,38 +240,8 @@ def serve(port):
     return srv, threading.Thread(target=srv.serve_forever, daemon=True)
 
 
-def chrome():
-    found = [os.environ.get("CHROME_BIN")] + [shutil.which(n) for n in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser")]
-    for c in found:
-        if c and os.access(c, os.X_OK):
-            return c
-    sys.exit("No Chrome or Chromium found: set CHROME_BIN to one.")
-
-
 def pdf_pages(data):
     return len(re.findall(rb"/Type\s*/Page[^s]", data))
-
-
-def pdf():
-    if switch() == "off":
-        print("the site is switched off: no resume PDF")
-        return
-    srv, t = serve(0)
-    t.start()
-    out = DIST / PDF_PATH
-    out.parent.mkdir(parents=True, exist_ok=True)
-    url = f"http://127.0.0.1:{srv.server_address[1]}/resume/"
-    cmd = [chrome(), "--headless=new", "--disable-gpu", "--no-sandbox", "--no-first-run", "--no-pdf-header-footer",
-           "--print-to-pdf-no-header", "--virtual-time-budget=15000", f"--print-to-pdf={out}", url]
-    try:
-        subprocess.run(cmd, check=True, timeout=180, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    finally:
-        srv.shutdown()
-    data = out.read_bytes() if out.exists() else b""
-    pages_n = pdf_pages(data)
-    if len(data) < 20000 or pages_n == 0:
-        sys.exit(f"The PDF didn't print properly ({len(data)} bytes).")
-    print(f"printed /resume/ to {out.relative_to(HERE)}: {pages_n} pages, {len(data) // 1024} KB")
 
 
 def check():
@@ -323,8 +249,8 @@ def check():
     need = ["index.html", "resume/index.html", "privacy/index.html", "terms/index.html", "404.html",
             "robots.txt", "sitemap.xml", "favicon.ico", ".well-known/security.txt",
             "assets/photo.jpg", "assets/og.png", "assets/favicon.svg"]
-    if switch() == "off":
-        need.remove("assets/og.png")
+    off = switch() == "off"
+    need.remove("assets/og.png") if off else need.append(PDF_PATH)
     problems += [f"missing {n}" for n in need if not (DIST / n).exists()]
     docs = {f: f.read_text(encoding="utf-8") for f in DIST.rglob("*.html")}
     pdf_text = ""
@@ -353,8 +279,10 @@ def check():
                 json.loads(ld)
             except ValueError as err:
                 problems.append(f"{rel}: the JSON-LD doesn't parse ({err})")
-    if (DIST / PDF_PATH).exists() and pdf_pages((DIST / PDF_PATH).read_bytes()) > 3:
-        problems.append(f"{PDF_PATH}: more than 3 pages, so the print layout needs a trim")
+    if (DIST / PDF_PATH).exists() and pdf_pages((DIST / PDF_PATH).read_bytes()) != 1:
+        problems.append(f"{PDF_PATH}: it should be one page")
+    if re.search(r"\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}", pdf_text + " ".join(html.unescape(re.sub(r"<[^>]+>", " ", d)) for d in docs.values())):
+        problems.append("a phone number is on the site or in the PDF")
     if "—" in pdf_text:
         problems.append(f"{PDF_PATH}: em dash in the PDF")
     priv = docs.get(DIST / "privacy" / "index.html", "")
@@ -367,11 +295,10 @@ def check():
         print("client names: not checked, the private list isn't here")
     else:
         texts = [html.unescape(d).lower() for d in docs.values()] + [pdf_text.lower()]
-        texts += [(HERE / n).read_text(encoding="utf-8").lower() for n in ("career.json", "README.md") if (HERE / n).exists()]
+        texts += [(HERE / n).read_text(encoding="utf-8").lower() for n in ("site.json", "README.md") if (HERE / n).exists()]
         hits = sorted(n for n in names if any(n.lower() in t for t in texts))
         problems += [f"client name on the site: {n}" for n in hits]
-        print(f"client names checked: {len(names)} (pages, PDF {'included' if pdf_text else 'not built'}), found: {len(hits)}")
-    off = switch() == "off"
+        print(f"client names checked: {len(names)} (pages, PDF {'included' if pdf_text else 'not read'}), found: {len(hits)}")
     for n in ("index.html", "resume/index.html", "404.html"):
         doc = docs.get(DIST / n, "")
         if off:
@@ -384,7 +311,7 @@ def check():
     if off and (DIST / PDF_PATH).exists():
         problems.append("the site is switched off, but the resume PDF is published")
     if off and ((DIST / "assets" / "og.png").exists() or any("og.png" in d for d in docs.values())):
-        problems.append("the site is switched off, but the link-preview card (it shows the career) is published")
+        problems.append("the site is switched off, but the link-preview card (it says what he does) is published")
     for p in problems:
         print("PROBLEM:", p)
     print(f"checked {len(docs)} pages: " + ("all good" if not problems else f"{len(problems)} problems"))
@@ -494,8 +421,6 @@ if __name__ == "__main__":
         sys.exit(0 if live() else 1)
     if args != ["--check"]:       # on its own, --check tests what's in dist/ already
         build()
-        if "--pdf" in args:
-            pdf()
     if "--check" in args:
         sys.exit(0 if check() else 1)
     if "--serve" in args:
