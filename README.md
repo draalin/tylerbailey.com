@@ -4,7 +4,8 @@
 
 Tyler Bailey's website, a splash page over a moving field of status-page uptime ticks: **[tylerbailey.com](https://tylerbailey.com)**
 
-It has his name, his email and a link to LinkedIn. Jobs, skills and clients live there, so a change needs none here.
+It has his name, his email, a link to LinkedIn and a one-page resume. Jobs, skills and clients live in those two, so a
+change there needs none in the code here: only the PDF is swapped.
 
 One Python script builds it from one JSON file, with nothing but the standard library. GitHub Actions checks and
 publishes it, and Cloudflare sits in front with HTTPS and strict security headers.
@@ -23,7 +24,9 @@ flowchart TB
 
 | Address | What it is | Made by |
 |---|---|---|
-| `/` | The splash page: name, email, LinkedIn | `pages.home` |
+| `/` | The splash page: name, email, LinkedIn, resume | `pages.home` |
+| `/resume/` | Opens the PDF. This address never changes, so other sites can link to it | `pages.resume` |
+| `/downloads/Tyler_Bailey_Resume.pdf` | The one-page resume. Printed elsewhere from the same source as the one he sends out, then committed | `downloads/` |
 | `/404.html` | The splash page again, for every unknown address | `pages.home` |
 | `/privacy/`, `/terms/` | The policies of the "Tyler Bailey" Google sign-in app. Its Google settings link to these two addresses, so both the addresses and the wording stay as they are | `pages.legal`, from `content/` |
 | `/.well-known/security.txt` | Who to tell about a security problem. It runs out a year after each build | `build.security_txt` |
@@ -43,7 +46,7 @@ git config core.hooksPath .githooks    # once per clone: the commit checks below
 | When | What | Where |
 |---|---|---|
 | each commit | no secrets (gitleaks), and no private client's name in the files or the message | `.githooks/` |
-| each push | every link and #anchor, required files, the policy wording, no phone number, and nothing the content policy would block | `build.py --check` |
+| each push | every link and #anchor, required files, the policy wording, a one-page PDF with no phone number, and nothing the content policy would block | `build.py --check` |
 | each push | no secrets in the whole history, the workflow's own security (zizmor), and the Cloudflare code (`tofu validate`) | `.github/workflows/pages.yml` |
 | each push, and weekly | security bugs in the code and the workflow | CodeQL (repository settings) |
 | after a publish, and on Mondays | the live site: every address, the redirects to HTTPS, the security headers, and `security.txt`'s expiry | `build.py --live` |

@@ -3,8 +3,8 @@
 
     python3 build.py            build the site into dist/
     python3 build.py --check    check dist/: required files, every internal link and #anchor, the Google app wording on
-                                /privacy/, nothing the content policy blocks, no phone number, no em dashes, no private
-                                client names; and that the files and links README.md names exist
+                                /privacy/, a one-page resume PDF, nothing the content policy blocks, no phone number, no em
+                                dashes, no private client names; and that the files and links README.md names exist
     python3 build.py --serve    build, then serve dist/ like GitHub Pages on http://127.0.0.1:8000
                                 (PORT to change it; unknown paths get 404.html)
     python3 build.py --live     check the published site as a browser would ask for it: every address, the redirects to
@@ -12,8 +12,8 @@
     python3 build.py --names [FILE]   stop a commit that names a private client, in the staged files or in FILE, the
                                 commit's message (.githooks/ runs it; it needs the private list, which isn't in this repo)
 
-Pages: / (a splash page: his name, email and LinkedIn), which every unknown address shows too (/404.html), and /privacy/ and
-/terms/ (the "Tyler Bailey" Google app's policies, wording unchanged). Words live in site.json; layout in pages.py and css/.
+Pages: / (a splash page: his name, email, LinkedIn and resume), which every unknown address shows too (/404.html), /resume/
+(opens the PDF in downloads/), and /privacy/ and /terms/ (the "Tyler Bailey" Google app's policies, wording unchanged). Words live in site.json; layout in pages.py and css/.
 """
 import datetime
 import functools
@@ -37,6 +37,7 @@ import urllib.request
 HERE = pathlib.Path(__file__).resolve().parent
 DIST = HERE / "dist"
 SITE = "https://tylerbailey.com"
+PDF_PATH = "downloads/Tyler_Bailey_Resume.pdf"
 FONTS = ("geist", "geist-mono")  # assets/fonts/, loaded early; css/site.css has their @font-face rules
 HEADERS = HERE / "infra" / "headers.json"  # the response headers Cloudflare adds; --serve sends them too
 
@@ -64,17 +65,19 @@ def e(s):
 
 
 class H:
-    """Everything a page needs: the words in site.json, and today's year."""
+    """Everything a page needs: the words in site.json, the resume's link, and today's year."""
 
     def __init__(self):
         self.S = json.loads((HERE / "site.json").read_text(encoding="utf-8"))
         self.name, self.mailto = self.S["name"], f'mailto:{self.S["email"]}'
+        self.pdf = f"/{PDF_PATH}?v={version(PDF_PATH)}"
         self.year = datetime.date.today().year
 
 
 @functools.lru_cache(maxsize=None)
-def version(name):
-    return hashlib.sha256((HERE / "css" / f"{name}.css").read_bytes()).hexdigest()[:10]
+def version(path):
+    """A fingerprint for a file's link, so visitors get a changed file at once, past every cache."""
+    return hashlib.sha256((HERE / path).read_bytes()).hexdigest()[:10]
 
 
 def person(h):
@@ -87,7 +90,9 @@ def person(h):
 def document(h, p):
     url = SITE + p["path"]
     meta = '<meta name="robots" content="noindex">' if p.get("noindex") else f'<link rel="canonical" href="{url}">'
-    css = f'<link rel="stylesheet" href="/css/site.css?v={version("site")}">\n'
+    if p.get("refresh"):  # GitHub Pages can't redirect, so the page itself does
+        meta += f'\n<meta http-equiv="refresh" content="0; url={p["refresh"]}">'
+    css = f'<link rel="stylesheet" href="/css/site.css?v={version("css/site.css")}">\n'
     fonts = "".join(f'<link rel="preload" href="/assets/fonts/{n}.woff2" as="font" type="font/woff2" crossorigin>\n' for n in FONTS)
     ld = person(h) if p.get("person") else ""
     theme = p.get("theme")  # "dark" pins the dark colours, whatever the visitor's setting
@@ -156,7 +161,7 @@ def build():
         shutil.rmtree(DIST)
     (DIST / "css").mkdir(parents=True)
     meta = json.loads((HERE / "content" / "meta.json").read_text(encoding="utf-8"))
-    built = [pages.home(h, e), pages.home(h, e, "/404.html")]
+    built = [pages.home(h, e), pages.resume(h, e), pages.home(h, e, "/404.html")]
     for name in ("privacy", "terms"):
         built.append(pages.legal(h, e, name, (HERE / "content" / f"{name}.html").read_text(encoding="utf-8"), meta[name]))
     for p in built:
@@ -165,7 +170,7 @@ def build():
         f.write_text(document(h, p), encoding="utf-8")
     for c in (HERE / "css").glob("*.css"):
         shutil.copy(c, DIST / "css" / c.name)
-    for folder in ("assets", "js"):
+    for folder in ("assets", "downloads", "js"):
         shutil.copytree(HERE / folder, DIST / folder)
     (DIST / "favicon.ico").write_bytes(ico((HERE / "assets" / "favicon-32.png").read_bytes()))
     (DIST / ".well-known").mkdir()
@@ -211,12 +216,19 @@ def serve(port):
     return srv, threading.Thread(target=srv.serve_forever, daemon=True)
 
 
+def pdf_pages(data):
+    return len(re.findall(rb"/Type\s*/Page[^s]", data))
+
+
 def check():
     problems = []
-    need = ["index.html", "privacy/index.html", "terms/index.html", "404.html", "robots.txt", "sitemap.xml", "favicon.ico",
+    need = ["index.html", "resume/index.html", PDF_PATH, "privacy/index.html", "terms/index.html", "404.html", "robots.txt", "sitemap.xml", "favicon.ico",
             ".well-known/security.txt", "assets/og.png", "assets/favicon.svg"]
     problems += [f"missing {n}" for n in need if not (DIST / n).exists()]
     docs = {f: f.read_text(encoding="utf-8") for f in DIST.rglob("*.html")}
+    pdf_text = ""
+    if (DIST / PDF_PATH).exists() and shutil.which("pdftotext"):
+        pdf_text = subprocess.run(["pdftotext", "-layout", str(DIST / PDF_PATH), "-"], capture_output=True, text=True).stdout
     for f, doc in docs.items():
         rel = f.relative_to(DIST)
         ids = set(re.findall(r'\bid="([^"]+)"', doc))
@@ -240,8 +252,12 @@ def check():
                 json.loads(ld)
             except ValueError as err:
                 problems.append(f"{rel}: the JSON-LD doesn't parse ({err})")
-    if re.search(r"\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}", " ".join(html.unescape(re.sub(r"<[^>]+>", " ", d)) for d in docs.values())):
-        problems.append("a phone number is on the site")
+    if (DIST / PDF_PATH).exists() and pdf_pages((DIST / PDF_PATH).read_bytes()) != 1:
+        problems.append(f"{PDF_PATH}: it should be one page")
+    if re.search(r"\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}", pdf_text + " ".join(html.unescape(re.sub(r"<[^>]+>", " ", d)) for d in docs.values())):
+        problems.append("a phone number is on the site or in the PDF")
+    if "—" in pdf_text:
+        problems.append(f"{PDF_PATH}: em dash in the PDF")
     priv = docs.get(DIST / "privacy" / "index.html", "")
     for words in ("Google API Services User Data Policy", "Limited Use requirements"):
         if words not in priv:
@@ -251,11 +267,11 @@ def check():
     if names is None:
         print("client names: not checked, the private list isn't here")
     else:
-        texts = [html.unescape(d).lower() for d in docs.values()]
+        texts = [html.unescape(d).lower() for d in docs.values()] + [pdf_text.lower()]
         texts += [(HERE / n).read_text(encoding="utf-8").lower() for n in ("site.json", "README.md") if (HERE / n).exists()]
         hits = sorted(n for n in names if any(n.lower() in t for t in texts))
         problems += [f"client name on the site: {n}" for n in hits]
-        print(f"client names checked: {len(names)}, found: {len(hits)}")
+        print(f"client names checked: {len(names)} (pages, PDF {'included' if pdf_text else 'not read'}), found: {len(hits)}")
     for p in problems:
         print("PROBLEM:", p)
     print(f"checked {len(docs)} pages: " + ("all good" if not problems else f"{len(problems)} problems"))
@@ -326,8 +342,8 @@ def live():
         status, headers, _ = fetch(url)
         if status not in (301, 308) or headers.get("Location") != f"{SITE}/":
             problems.append(f"{url} should send people to {SITE}/, but answers {status} {headers.get('Location') or ''}")
-    want = {"/": 200, "/privacy/": 200, "/terms/": 200, "/no-such-page": 404, "/robots.txt": 200, "/sitemap.xml": 200,
-            "/.well-known/security.txt": 200}
+    want = {"/": 200, "/resume/": 200, f"/{PDF_PATH}": 200, "/privacy/": 200, "/terms/": 200, "/no-such-page": 404, "/robots.txt": 200,
+            "/sitemap.xml": 200, "/.well-known/security.txt": 200}
     files = set()
     for path, expected in want.items():
         status, headers, body = fetch(SITE + path)
