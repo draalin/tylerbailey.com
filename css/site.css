@@ -1,87 +1,53 @@
-/* The whole site: home, /privacy/, /terms/, /resume/'s signpost, the 404 and the splash page.
-   IDEA one short page: who he is and how to reach him. Everything longer is on LinkedIn or in the resume
-   PICTURE Toronto drawn in the green uptime bars of a status page, the same picture as his LinkedIn banner
-   COLOUR near-black ground, pale ink, operational green; the policies and the 404 follow the visitor's light or dark setting
-   TYPE Geist, with Geist Mono for figures and small facts
-   LAYOUT one centred column over the skyline, with the tower in the middle; it fits one screen, phones too */
+/* The whole site: the splash page (home, and every unknown address), /privacy/ and /terms/.
+   IDEA just his name and how to reach him; everything else is on LinkedIn
+   PICTURE a field of a status page's uptime ticks (js/field.js), dark around the name
+   COLOUR near-black ground, pale ink, operational green; the policies follow the visitor's light or dark setting
+   TYPE Geist for the name, Geist Mono for small facts */
 @font-face{font-family:"Geist";font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/geist.woff2) format("woff2")}
 @font-face{font-family:"Geist Mono";font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/geist-mono.woff2) format("woff2")}
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1117);--ink:light-dark(#1f2328,#e6edf3);--mute:light-dark(#59636e,#9198a1);--line:light-dark(#d8dee4,#30363d);--panel:light-dark(#f6f8fa,#151b23);--ok:light-dark(#1a7f37,#3fb950);--tick:light-dark(#2da44e,#2ea043);--off:light-dark(#e3e8ee,#262c36);--link:light-dark(#0969da,#4493f8);--btn:light-dark(#1f2328,#e6edf3);--btnink:light-dark(#ffffff,#0d1117)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1117);--ink:light-dark(#1f2328,#e6edf3);--mute:light-dark(#59636e,#9198a1);--line:light-dark(#d8dee4,#30363d);--ok:light-dark(#1a7f37,#3fb950);--tick:light-dark(#2da44e,#2ea043);--off:light-dark(#e3e8ee,#262c36);--link:light-dark(#0969da,#4493f8)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
 a{color:var(--link)}
-img{max-width:100%;display:block}
 h1,h2,h3,h4{margin:0;line-height:1.15;letter-spacing:-.02em}
 .band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .in{max-width:1240px;margin-inline:auto}
 .top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
 .top .in{display:flex;align-items:center;gap:24px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--ink);text-decoration:none;white-space:nowrap}
-.brand img{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:50% 30%}
 .top nav{display:flex;gap:20px;flex:1;overflow-x:auto;scrollbar-width:none}
 .top nav a{flex:none;color:var(--mute);text-decoration:none;font-size:15px;white-space:nowrap;padding-block:6px}
 .top nav a:hover,.top nav a[aria-current=page]{color:var(--ink)}
-.btn{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:8px;background:var(--btn);color:var(--btnink);border:1px solid var(--btn);font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap}
-.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
-.btn:hover{opacity:.88}
-.btn:focus-visible,a:focus-visible{outline:2px solid var(--ok);outline-offset:3px}
-h1{font-size:clamp(36px,4.6vw,52px);font-weight:700}
-.ok{display:flex;align-items:center;gap:10px;color:var(--ok);font-weight:600;margin:0}
+a:focus-visible{outline:2px solid var(--ok);outline-offset:3px}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--ok);flex:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 22%,transparent)}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin:0}
 .foot{padding:18px max(5vw,16px);color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 .foot .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 .foot nav{display:flex;gap:18px}
 .foot a{color:var(--mute)}
-/* Home. --u is the page's unit: it grows with the window, so the column and the skyline fit one screen on any laptop or monitor */
-.home{--u:clamp(10.75px,min(1vw,1.68vh),21px);--sky:calc(var(--u)*17.2);min-height:100svh;display:flex;flex-direction:column}
-.home main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(var(--u)*2.2) max(5vw,20px) calc(var(--u)*1.6)}
-.home .ok{font-size:max(15px,var(--u)*1.18)}
-.face{width:calc(var(--u)*8);height:calc(var(--u)*8);border-radius:50%;object-fit:cover;object-position:50% 30%;box-shadow:0 0 0 1px var(--line);margin-top:calc(var(--u)*1.5)}
-.home h1{font-size:calc(var(--u)*7);font-weight:600;letter-spacing:-.05em;line-height:1;margin-top:calc(var(--u)*1.2)}
-.role{margin:calc(var(--u)*.8) 0 0;color:var(--mute);font-size:max(16px,var(--u)*1.32);line-height:1.45}
-.lede{margin:calc(var(--u)*1.35) 0 0;font-size:max(16px,var(--u)*1.4);line-height:1.5;max-width:66ch;text-wrap:balance}
-.skills{margin:calc(var(--u)*.85) 0 0;color:var(--mute);font:500 max(13px,var(--u)*1.03)/1.7 "Geist Mono",ui-monospace,monospace}
-.pair i{font-style:normal}
-.reach{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:calc(var(--u)*1.8)}
-.reach .btn{min-height:max(40px,var(--u)*3.2);padding:0 max(16px,var(--u)*1.2);font-size:max(15px,var(--u)*1.1)}
-.sky{position:relative;flex:none;height:var(--sky);overflow:hidden;pointer-events:none;background:radial-gradient(ellipse 46% 74% at 52% 84%,#17321f,transparent)}
-.sky svg{position:absolute;left:50%;bottom:0;display:block;height:100%;width:auto;transform:translateX(-50%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
-.home .foot{position:relative;min-height:calc(var(--sky)*.161 + 9px);margin-top:calc(var(--sky)*-.161 - 9px);padding:17px max(5vw,20px) 14px;border-top:0}  /* on the water: the ground is at 83.9% of the picture */
-.home .foot .in{max-width:1180px}
-@media(prefers-reduced-motion:no-preference){.rise{transform-origin:0 312px;animation:rise .9s cubic-bezier(.2,.75,.2,1) calc(var(--w)*45ms + .1s) both}.home .ok .dot{animation:uppulse 2.4s ease-in-out infinite}}
-@keyframes rise{from{transform:scaleY(0)}}
-@media(max-width:1000px){.home{--u:clamp(10.75px,min(1.55vw,1.68vh),21px)}}
-@media(max-width:640px){.home{--u:12px;--sky:clamp(130px,20vh,180px)}.home main{padding-top:26px}.home h1{font-size:clamp(46px,15vw,60px)}.role,.lede{font-size:17px}.pair span{display:block;text-wrap:balance}.pair i{display:none}.reach{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:420px}.reach .btn{min-height:44px;justify-content:center;padding:0 8px}.reach .btn:first-child{grid-column:1/-1}}
+/* The splash page: his name and two links, over the field of uptime ticks */
+.splash-page{min-height:100svh;display:flex;flex-direction:column}
+.splash-page .field{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 62% 44% at 50% 47%,transparent 34%,#000 82%);mask-image:radial-gradient(ellipse 62% 44% at 50% 47%,transparent 34%,#000 82%)}
+.splash{position:relative;z-index:1;flex:1;display:grid;place-items:center;text-align:center;padding:48px max(5vw,16px)}
+.splash .ok{display:inline-flex;align-items:center;gap:10px;margin:0;color:var(--mute);font:500 14px/1 "Geist Mono",ui-monospace,monospace;letter-spacing:.04em}
+.splash h1{margin:20px 0 0;font-size:clamp(52px,11vw,148px);font-weight:600;letter-spacing:-.055em;line-height:.95}
+.splash .links{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 28px;margin:28px 0 0;font:16px/1.4 "Geist Mono",ui-monospace,monospace}
+.splash .links a{color:var(--mute);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:2px}
+.splash .links a:hover{color:var(--ink);border-color:var(--ink)}
+.splash-page .foot{position:relative;z-index:1;border-top:0;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(6px)}
+@media(max-width:640px){.splash-page .field{-webkit-mask-image:radial-gradient(ellipse 95% 40% at 50% 47%,transparent 42%,#000 84%);mask-image:radial-gradient(ellipse 95% 40% at 50% 47%,transparent 42%,#000 84%)}.splash .links{flex-direction:column;align-items:center;gap:16px}}
+@media(prefers-reduced-motion:no-preference){.splash .dot{animation:uppulse 2.4s ease-in-out infinite}}
+@keyframes uppulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--ok) 6%,transparent)}}
 /* /privacy/ and /terms/: the Google app's policies, wording unchanged */
 .legal .in{max-width:760px}
-.legal h1{font-size:clamp(32px,4vw,44px)}
+.legal h1{font-size:clamp(32px,4vw,44px);font-weight:700}
 .legal .effective{margin:12px 0 8px;color:var(--mute);font:500 14px/1.5 "Geist Mono",ui-monospace,monospace}
 .legal h2{font-size:20px;margin:34px 0 8px}
 .legal p{margin:8px 0 0;max-width:68ch}
 .legal ul{margin:10px 0 0;padding-left:20px;max-width:68ch}
 .legal li{margin-top:6px}
 .legal .notice{margin-top:12px;padding:14px 18px;border:1px solid color-mix(in srgb,var(--ok) 40%,var(--line));background:color-mix(in srgb,var(--ok) 7%,var(--bg));border-radius:12px}
-/* 404 */
-.lost{min-height:62vh;display:grid;align-content:center}
-.lost .in{width:100%}
-.lost .code{margin:0;font:600 clamp(72px,12vw,132px)/1 "Geist Mono",ui-monospace,monospace;letter-spacing:-.05em;color:var(--off)}
-.lost h1{margin-top:18px;align-self:auto}
-.lost .ok{margin:16px 0 28px}
 @media(max-width:640px){.top{position:static}.top .in{flex-wrap:wrap;gap:8px 16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-/* The switch: the splash page, while site-switch.txt says off. Just the name, over a field of uptime ticks. */
-.splash-page{min-height:100svh;display:flex;flex-direction:column}
-.splash-page .field{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 62% 44% at 50% 47%,transparent 34%,#000 82%);mask-image:radial-gradient(ellipse 62% 44% at 50% 47%,transparent 34%,#000 82%)}
-.splash{position:relative;z-index:1;flex:1;display:grid;place-items:center;text-align:center;padding:48px max(5vw,16px)}
-.splash .ok{display:inline-flex;color:var(--mute);font:500 14px/1 "Geist Mono",ui-monospace,monospace;letter-spacing:.04em}
-.splash h1{margin:20px 0 0;font-size:clamp(52px,11vw,148px);font-weight:600;letter-spacing:-.055em;line-height:.95}
-.splash .mail{margin:28px 0 0;font:15px/1.4 "Geist Mono",ui-monospace,monospace}
-.splash .mail a{color:var(--mute);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:2px}
-.splash .mail a:hover{color:var(--ink);border-color:var(--ink)}
-.splash-page .foot{position:relative;z-index:1;border-top:0;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(6px)}
-@media(prefers-reduced-motion:no-preference){.splash .dot{animation:uppulse 2.4s ease-in-out infinite}}
-@keyframes uppulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--ok) 6%,transparent)}}

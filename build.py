@@ -3,8 +3,8 @@
 
     python3 build.py            build the site into dist/
     python3 build.py --check    check dist/: required files, every internal link and #anchor, the Google app wording on
-                                /privacy/, the resume PDF, nothing the content policy blocks, no em dashes, no private client
-                                names; and that the files and links README.md names exist
+                                /privacy/, nothing the content policy blocks, no phone number, no em dashes, no private
+                                client names; and that the files and links README.md names exist
     python3 build.py --serve    build, then serve dist/ like GitHub Pages on http://127.0.0.1:8000
                                 (PORT to change it; unknown paths get 404.html)
     python3 build.py --live     check the published site as a browser would ask for it: every address, the redirects to
@@ -12,11 +12,8 @@
     python3 build.py --names [FILE]   stop a commit that names a private client, in the staged files or in FILE, the
                                 commit's message (.githooks/ runs it; it needs the private list, which isn't in this repo)
 
-The switch: site-switch.txt says on (the site) or off (a splash page with just the name at every address but
-/privacy/ and /terms/, and no resume PDF). SITE_SWITCH=off in the environment previews it locally.
-
-Pages: / (one short page), /resume/ (opens the PDF in downloads/), /privacy/ and /terms/ (the "Tyler Bailey" Google app's
-policies, wording unchanged), /404.html. Words live in site.json; layout in pages.py and css/.
+Pages: / (a splash page: his name, email and LinkedIn), which every unknown address shows too (/404.html), and /privacy/ and
+/terms/ (the "Tyler Bailey" Google app's policies, wording unchanged). Words live in site.json; layout in pages.py and css/.
 """
 import datetime
 import functools
@@ -40,19 +37,8 @@ import urllib.request
 HERE = pathlib.Path(__file__).resolve().parent
 DIST = HERE / "dist"
 SITE = "https://tylerbailey.com"
-PDF_PATH = "downloads/Tyler_Bailey_Resume.pdf"
 FONTS = ("geist", "geist-mono")  # assets/fonts/, loaded early; css/site.css has their @font-face rules
 HEADERS = HERE / "infra" / "headers.json"  # the response headers Cloudflare adds; --serve sends them too
-SWITCH = HERE / "site-switch.txt"  # on = the site; off = the splash page everywhere but /privacy/ and /terms/
-
-
-def switch():
-    """on or off: SITE_SWITCH from the environment (a local preview), else site-switch.txt, else on."""
-    raw = os.environ.get("SITE_SWITCH") or (SWITCH.read_text(encoding="utf-8") if SWITCH.exists() else "on")
-    word = raw.strip().lower()
-    if word not in ("on", "off"):
-        sys.exit(f"site-switch.txt must say on or off, not {raw.strip()!r}")
-    return word
 
 
 def private_names():
@@ -93,8 +79,7 @@ def version(name):
 
 def person(h):
     loc = h.S["location"]
-    ld = {"@context": "https://schema.org", "@type": "Person", "name": h.name, "jobTitle": h.S["title"], "url": f"{SITE}/",
-          "image": f"{SITE}/assets/photo.jpg", "sameAs": list(h.S["profiles"].values()), "knowsAbout": h.S["skills"],
+    ld = {"@context": "https://schema.org", "@type": "Person", "name": h.name, "jobTitle": h.S["title"], "url": f"{SITE}/", "sameAs": [h.S["linkedin"]],
           "address": {"@type": "PostalAddress", "addressLocality": loc["city"], "addressRegion": loc["region"], "addressCountry": loc["country"]}}
     return '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
 
@@ -102,8 +87,6 @@ def person(h):
 def document(h, p):
     url = SITE + p["path"]
     meta = '<meta name="robots" content="noindex">' if p.get("noindex") else f'<link rel="canonical" href="{url}">'
-    if p.get("refresh"):  # GitHub Pages can't redirect, so the page itself does
-        meta += f'\n<meta http-equiv="refresh" content="0; url={p["refresh"]}">'
     css = f'<link rel="stylesheet" href="/css/site.css?v={version("site")}">\n'
     fonts = "".join(f'<link rel="preload" href="/assets/fonts/{n}.woff2" as="font" type="font/woff2" crossorigin>\n' for n in FONTS)
     ld = person(h) if p.get("person") else ""
@@ -112,12 +95,6 @@ def document(h, p):
     tc = ('<meta name="theme-color" content="#0d1117">' if theme == "dark" else
           '<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">\n'
           '<meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">')
-    img = ('<meta name="twitter:card" content="summary">' if p.get("noimage") else
-           f'<meta property="og:image" content="{SITE}/assets/og.png">\n'
-           '<meta property="og:image:width" content="1200">\n'
-           '<meta property="og:image:height" content="630">\n'
-           f'<meta property="og:image:alt" content="{e(h.name)}, {e(h.S["title"])}.">\n'
-           '<meta name="twitter:card" content="summary_large_image">')
     return f"""<!DOCTYPE html>
 <html lang="en-CA"{root}>
 <head>
@@ -135,7 +112,11 @@ def document(h, p):
 <meta property="og:title" content="{e(p["og_title"])}">
 <meta property="og:description" content="{e(p["description"])}">
 <meta property="og:url" content="{url}">
-{img}
+<meta property="og:image" content="{SITE}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{e(h.name)}">
+<meta name="twitter:card" content="summary_large_image">
 {fonts}{css}{ld}</head>
 <body class="{p["cls"]}">
 {p["body"]}
@@ -175,37 +156,27 @@ def build():
         shutil.rmtree(DIST)
     (DIST / "css").mkdir(parents=True)
     meta = json.loads((HERE / "content" / "meta.json").read_text(encoding="utf-8"))
-    off = switch() == "off"
-    if off:  # switched off: the splash page at every address but the two policies
-        built = [pages.splash(h, e, path) for path in ("/", "/resume/", "/404.html")]
-    else:
-        built = [pages.home(h, e), pages.resume(h, e), pages.not_found(h, e)]
+    built = [pages.home(h, e), pages.home(h, e, "/404.html")]
     for name in ("privacy", "terms"):
         built.append(pages.legal(h, e, name, (HERE / "content" / f"{name}.html").read_text(encoding="utf-8"), meta[name]))
     for p in built:
-        p["noimage"] = p.get("noimage") or off  # the card says what he does: not while the site is off
         f = out_file(p["path"])
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(document(h, p), encoding="utf-8")
     for c in (HERE / "css").glob("*.css"):
         shutil.copy(c, DIST / "css" / c.name)
-    shutil.copytree(HERE / "assets", DIST / "assets")
+    for folder in ("assets", "js"):
+        shutil.copytree(HERE / folder, DIST / folder)
     (DIST / "favicon.ico").write_bytes(ico((HERE / "assets" / "favicon-32.png").read_bytes()))
     (DIST / ".well-known").mkdir()
     (DIST / ".well-known" / "security.txt").write_text(security_txt(h), encoding="utf-8")
-    if off:
-        (DIST / "assets" / "og.png").unlink()
-        shutil.copytree(HERE / "js", DIST / "js")
-    else:
-        shutil.copytree(HERE / "downloads", DIST / "downloads")
     listed = [p["path"] for p in built if not p.get("noindex")]
     day = datetime.date.today().isoformat()
     urls = "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{day}</lastmod></url>\n" for u in listed)
     (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
                                       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n", encoding="utf-8")
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
-    print(f"built {len(built)} pages into {DIST}" + (" (switched off: the splash page)" if off else "")
-          + ": " + ", ".join(p["path"] for p in built))
+    print(f"built {len(built)} pages into {DIST}: " + ", ".join(p["path"] for p in built))
 
 
 class Pages(http.server.SimpleHTTPRequestHandler):
@@ -240,22 +211,12 @@ def serve(port):
     return srv, threading.Thread(target=srv.serve_forever, daemon=True)
 
 
-def pdf_pages(data):
-    return len(re.findall(rb"/Type\s*/Page[^s]", data))
-
-
 def check():
     problems = []
-    need = ["index.html", "resume/index.html", "privacy/index.html", "terms/index.html", "404.html",
-            "robots.txt", "sitemap.xml", "favicon.ico", ".well-known/security.txt",
-            "assets/photo.jpg", "assets/og.png", "assets/favicon.svg"]
-    off = switch() == "off"
-    need.remove("assets/og.png") if off else need.append(PDF_PATH)
+    need = ["index.html", "privacy/index.html", "terms/index.html", "404.html", "robots.txt", "sitemap.xml", "favicon.ico",
+            ".well-known/security.txt", "assets/og.png", "assets/favicon.svg"]
     problems += [f"missing {n}" for n in need if not (DIST / n).exists()]
     docs = {f: f.read_text(encoding="utf-8") for f in DIST.rglob("*.html")}
-    pdf_text = ""
-    if (DIST / PDF_PATH).exists() and shutil.which("pdftotext"):
-        pdf_text = subprocess.run(["pdftotext", "-layout", str(DIST / PDF_PATH), "-"], capture_output=True, text=True).stdout
     for f, doc in docs.items():
         rel = f.relative_to(DIST)
         ids = set(re.findall(r'\bid="([^"]+)"', doc))
@@ -279,12 +240,8 @@ def check():
                 json.loads(ld)
             except ValueError as err:
                 problems.append(f"{rel}: the JSON-LD doesn't parse ({err})")
-    if (DIST / PDF_PATH).exists() and pdf_pages((DIST / PDF_PATH).read_bytes()) != 1:
-        problems.append(f"{PDF_PATH}: it should be one page")
-    if re.search(r"\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}", pdf_text + " ".join(html.unescape(re.sub(r"<[^>]+>", " ", d)) for d in docs.values())):
-        problems.append("a phone number is on the site or in the PDF")
-    if "—" in pdf_text:
-        problems.append(f"{PDF_PATH}: em dash in the PDF")
+    if re.search(r"\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}", " ".join(html.unescape(re.sub(r"<[^>]+>", " ", d)) for d in docs.values())):
+        problems.append("a phone number is on the site")
     priv = docs.get(DIST / "privacy" / "index.html", "")
     for words in ("Google API Services User Data Policy", "Limited Use requirements"):
         if words not in priv:
@@ -294,24 +251,11 @@ def check():
     if names is None:
         print("client names: not checked, the private list isn't here")
     else:
-        texts = [html.unescape(d).lower() for d in docs.values()] + [pdf_text.lower()]
+        texts = [html.unescape(d).lower() for d in docs.values()]
         texts += [(HERE / n).read_text(encoding="utf-8").lower() for n in ("site.json", "README.md") if (HERE / n).exists()]
         hits = sorted(n for n in names if any(n.lower() in t for t in texts))
         problems += [f"client name on the site: {n}" for n in hits]
-        print(f"client names checked: {len(names)} (pages, PDF {'included' if pdf_text else 'not read'}), found: {len(hits)}")
-    for n in ("index.html", "resume/index.html", "404.html"):
-        doc = docs.get(DIST / n, "")
-        if off:
-            for need, what in (('<main class="splash">', "the splash page"), ('href="/privacy/"', "a link to /privacy/"),
-                               ('href="/terms/"', "a link to /terms/"), ('content="noindex"', "noindex")):
-                if need not in doc:
-                    problems.append(f"{n}: the site is switched off, but this page lacks {what}")
-        elif '<main class="splash">' in doc:
-            problems.append(f"{n}: the site is switched on, but this page shows the splash page")
-    if off and (DIST / PDF_PATH).exists():
-        problems.append("the site is switched off, but the resume PDF is published")
-    if off and ((DIST / "assets" / "og.png").exists() or any("og.png" in d for d in docs.values())):
-        problems.append("the site is switched off, but the link-preview card (it says what he does) is published")
+        print(f"client names checked: {len(names)}, found: {len(hits)}")
     for p in problems:
         print("PROBLEM:", p)
     print(f"checked {len(docs)} pages: " + ("all good" if not problems else f"{len(problems)} problems"))
@@ -377,13 +321,13 @@ def fetch(url, tries=3):
 
 def live():
     """The published site: addresses, redirects, headers, the files its pages load, and security.txt's expiry."""
-    problems, on, bare = [], switch() == "on", SITE.split("//")[1]
+    problems, bare = [], SITE.split("//")[1]
     for url in (f"http://{bare}/", f"https://www.{bare}/"):
         status, headers, _ = fetch(url)
         if status not in (301, 308) or headers.get("Location") != f"{SITE}/":
             problems.append(f"{url} should send people to {SITE}/, but answers {status} {headers.get('Location') or ''}")
-    want = {"/": 200, "/resume/": 200, "/privacy/": 200, "/terms/": 200, "/no-such-page": 404, "/robots.txt": 200,
-            "/sitemap.xml": 200, "/.well-known/security.txt": 200, f"/{PDF_PATH}": 200 if on else 404}
+    want = {"/": 200, "/privacy/": 200, "/terms/": 200, "/no-such-page": 404, "/robots.txt": 200, "/sitemap.xml": 200,
+            "/.well-known/security.txt": 200}
     files = set()
     for path, expected in want.items():
         status, headers, body = fetch(SITE + path)

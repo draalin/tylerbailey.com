@@ -1,4 +1,4 @@
-// The splash page's moving field of uptime ticks (pages.splash), shown while site-switch.txt says off.
+// The splash page's moving field of uptime ticks (pages.home).
 (()=>{
 const cv=document.querySelector('.field');if(!cv||!cv.getContext)return;
 const g=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
