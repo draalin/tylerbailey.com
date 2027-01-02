@@ -25,7 +25,7 @@ def home(h, e, path="/"):
 </div></main>
 {foot(h, e, "/")}
 <script src="/js/field.js" defer></script>"""
-    return dict(path=path, title=title, og_title=title, description=f'{h.name}, {h.S["title"]} in {h.S["location"]["city"]}.',
+    return dict(path=path, title=title, og_title=title, description=f'{h.name}, {h.S["title"]} in {h.S["location"]["city"]}: {h.S["skills"]}.',
                 cls="splash-page", body=body, theme="dark", person=path == "/", noindex=path != "/", og_type="profile")
 
 
